@@ -1,6 +1,6 @@
-# App
+# Portfolio
 
-<One line: what this is and who it's for.>
+Simo Alanne's portfolio: content in Postgres, served by one rest-rpc route tree to the pages, the résumé, the visitor chat, OpenAPI and MCP.
 
 TanStack Start, rest-rpc, TanStack Query, React, Tailwind + shadcn (Base UI), Drizzle + Postgres, Vitest, pnpm.
 
@@ -25,6 +25,9 @@ TanStack Start and rest-rpc change fast. Before using an API you're unsure of, r
 - rest-rpc is the only data path. Routes are registered in `src/api/router.ts` and served under `/api` by `src/routes/api/$.ts`. Don't use TanStack server functions for data.
 - Pages use `queryUtils` from `src/api/client.ts`: `context.queryClient.ensureQueryData(...)` in loaders, `useSuspenseQuery(...)` in components. During SSR the client calls the app in-process.
 - No hand-written fetch wrappers or response types.
+- Routes are owner-only unless `.meta({ access: "public" })`. The owner is whoever sends `Authorization: Bearer $OWNER_TOKEN`.
+- Every route is also an MCP tool at `/mcp` and an operation in `/api/openapi.json`. Give each route an `.openAPI({ summary })`: it's the tool description.
+- Content changes go through the API, never through direct database writes.
 
 ## UI
 
