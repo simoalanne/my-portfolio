@@ -1,0 +1,8 @@
+allowBuilds:
+  lefthook: true
+  sharp: false
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - "@rest-rpc/core@0.8.1"
+  - "@rest-rpc/server@0.8.1"
+  - "@rest-rpc/tanstack-query@0.8.1"
