@@ -1,5 +1,4 @@
-import { route } from "@rest-rpc/server";
+import { chat } from "./chat.ts";
+import { content } from "./content.ts";
 
-export const router = {
-  health: route.get("/health").handler(() => ({ ok: true })),
-};
+export const router = { ...content, chat };

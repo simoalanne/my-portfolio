@@ -1,5 +1,9 @@
 import { createApp } from "@rest-rpc/server";
 
+import { principalOf } from "./base.ts";
 import { router } from "./router.ts";
 
-export const app = createApp(router, { mountPath: "/api" });
+export const app = createApp(router, {
+  mountPath: "/api",
+  context: (request) => ({ principal: principalOf(request.headers.get("authorization")) }),
+});

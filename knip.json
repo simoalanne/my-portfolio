@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/components/ui/**", "src/db/index.ts", "src/api/client.ts"],
-  "ignoreDependencies": ["lefthook"]
+  "entry": ["src/components/ui/**", "src/api/client.ts"]
 }
