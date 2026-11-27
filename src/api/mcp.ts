@@ -5,7 +5,9 @@ import * as z from "zod";
 import { principalOf } from "./base.ts";
 import { router } from "./router.ts";
 
-const tools = createToolsFromRoutes(router, {
+const { resume: _pdf, ...toolRoutes } = router;
+
+const tools = createToolsFromRoutes(toolRoutes, {
   schemaConverter: (schema, io) => z.toJSONSchema(schema as z.ZodType, { io }),
 });
 

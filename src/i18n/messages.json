@@ -11,7 +11,8 @@
     "chatTitle": "Ask about my work",
     "chatUnavailable": "The chat is unavailable right now.",
     "send": "Send",
-    "toggleMode": "Toggle dark mode"
+    "toggleMode": "Toggle dark mode",
+    "resume": "Résumé"
   },
   "fi": {
     "description": "Portfolio ja ansioluettelo",
@@ -25,6 +26,7 @@
     "chatTitle": "Kysy työstäni",
     "chatUnavailable": "Chat ei ole juuri nyt käytettävissä.",
     "send": "Lähetä",
-    "toggleMode": "Vaihda tumma tila"
+    "toggleMode": "Vaihda tumma tila",
+    "resume": "Ansioluettelo"
   }
 }
