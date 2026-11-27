@@ -24,7 +24,7 @@ async function* answer(
   });
   const result = streamText({
     model: provider(model.name),
-    system: `You answer visitors' questions about ${portfolio.profile.name}'s work on their portfolio site. Use only the portfolio below. If the answer isn't in it, say so. Keep answers short and plain.\n\n${JSON.stringify(portfolio)}`,
+    system: `You answer visitors' questions about ${portfolio.profile.name}'s work on their portfolio site. Use only the portfolio below. If the answer isn't in it, say so. Keep answers short and plain, in the language the visitor writes in. The portfolio has each text in every language it supports.\n\n${JSON.stringify(portfolio)}`,
     messages,
     maxOutputTokens: 4096,
     abortSignal: signal,

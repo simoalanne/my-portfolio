@@ -1,7 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Scripts,
+  useParams,
+} from "@tanstack/react-router";
 
-import { ModeScript, ModeToggle } from "@/theme/mode";
+import { ModeScript } from "@/theme/mode";
 import { themeQuery } from "@/theme/query";
 import { themeCss } from "@/theme/vars";
 
@@ -13,7 +18,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Simo Alanne" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
     styles: loaderData ? [{ children: themeCss(loaderData.body) }] : [],
@@ -22,14 +26,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const { locale } = useParams({ strict: false });
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <ModeScript />
         <HeadContent />
       </head>
       <body>
-        <ModeToggle className="fixed top-4 right-4 print:hidden" />
         {children}
         <Scripts />
       </body>

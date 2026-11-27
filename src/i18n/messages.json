@@ -1,0 +1,30 @@
+{
+  "en": {
+    "description": "Portfolio and résumé",
+    "experience": "Experience",
+    "projects": "Projects",
+    "education": "Education",
+    "skills": "Skills",
+    "present": "Present",
+    "expected": "Expected",
+    "downloadResume": "Download résumé",
+    "chatTitle": "Ask about my work",
+    "chatUnavailable": "The chat is unavailable right now.",
+    "send": "Send",
+    "toggleMode": "Toggle dark mode"
+  },
+  "fi": {
+    "description": "Portfolio ja ansioluettelo",
+    "experience": "Työkokemus",
+    "projects": "Projektit",
+    "education": "Koulutus",
+    "skills": "Taidot",
+    "present": "nykyhetki",
+    "expected": "Valmistuu",
+    "downloadResume": "Lataa ansioluettelo",
+    "chatTitle": "Kysy työstäni",
+    "chatUnavailable": "Chat ei ole juuri nyt käytettävissä.",
+    "send": "Lähetä",
+    "toggleMode": "Vaihda tumma tila"
+  }
+}

@@ -4,10 +4,12 @@ import { client } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { useMessages } from "@/i18n/use-messages";
 
 type Message = { role: "user" | "assistant"; content: string };
 
 export function Chat() {
+  const t = useMessages();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -37,7 +39,7 @@ export function Chat() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ask about my work</CardTitle>
+        <CardTitle>{t.chatTitle}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {messages.map((message, i) => (
@@ -50,7 +52,7 @@ export function Chat() {
             {message.content}
           </p>
         ))}
-        {failed && <p className="text-sm text-destructive">The chat is unavailable right now.</p>}
+        {failed && <p className="text-sm text-destructive">{t.chatUnavailable}</p>}
         <form
           className="flex flex-col gap-2"
           onSubmit={(event) => {
@@ -64,7 +66,7 @@ export function Chat() {
             maxLength={2000}
           />
           <Button type="submit" disabled={pending || !input.trim()} className="self-end">
-            Send
+            {t.send}
           </Button>
         </form>
       </CardContent>

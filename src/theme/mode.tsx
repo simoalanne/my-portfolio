@@ -3,6 +3,7 @@ import { Moon, Sun } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useMessages } from "@/i18n/use-messages";
 
 // Runs before hydration so the first paint already has the right mode.
 const script = `(function () {
@@ -36,8 +37,9 @@ function toggle() {
 
 // Both icons render on the server; CSS picks one, so there's no hydration mismatch.
 export function ModeToggle(props: ComponentProps<typeof Button>) {
+  const t = useMessages();
   return (
-    <Button variant="ghost" size="icon" aria-label="Toggle dark mode" onClick={toggle} {...props}>
+    <Button variant="ghost" size="icon" aria-label={t.toggleMode} onClick={toggle} {...props}>
       <Moon className="dark:hidden" />
       <Sun className="hidden dark:block" />
     </Button>

@@ -64,13 +64,10 @@ const declarations = (vars: ThemeVars) =>
   });
 
 // Each mode overrides only its own variables; anything unset falls back to styles.css.
-// Dark mode is screen-only (see styles.css), so print always gets the light values.
 export function themeCss({ light, dark, radius }: Theme) {
-  const lightCss = declarations(light).join("");
   return [
     radius == null ? "" : `:root{--radius:${Number(radius)}rem;}`,
-    `:root:not(.dark){${lightCss}}`,
-    `@media print{:root{${lightCss}}}`,
-    `@media screen{:root.dark{${declarations(dark).join("")}}}`,
+    `:root:not(.dark){${declarations(light).join("")}}`,
+    `:root.dark{${declarations(dark).join("")}}`,
   ].join("");
 }

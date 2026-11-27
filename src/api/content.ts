@@ -1,27 +1,90 @@
 import { routeError } from "@rest-rpc/server";
 import { asc, desc, eq } from "drizzle-orm";
-import { createInsertSchema, createUpdateSchema } from "drizzle-orm/zod";
 import * as z from "zod";
 
 import { db } from "../db/index.ts";
-import { education, experience, profile, project } from "../db/schema.ts";
+import {
+  bullets,
+  education,
+  experience,
+  links,
+  localText,
+  profile,
+  project,
+  roles,
+  skillGroup,
+  yearMonth,
+} from "../db/schema.ts";
 import { base } from "./base.ts";
 
 const NotFound = routeError("NOT_FOUND", { status: 404 });
 
-const links = z.array(z.object({ label: z.string(), url: z.url() }));
 const id = z.object({ id: z.coerce.number<number>().int() });
 const slug = z.object({ slug: z.string() });
 
+const profileBody = z.object({
+  name: z.string().min(1),
+  email: z.email(),
+  phone: z.string().min(1).nullish(),
+  location: localText,
+  headline: localText,
+  summary: localText,
+  links,
+});
+
+const experienceBody = z.object({
+  organization: z.string().min(1),
+  location: localText.nullish(),
+  roles,
+});
+
+const projectBody = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  tagline: localText,
+  role: localText.nullish(),
+  start: yearMonth.nullish(),
+  end: yearMonth.nullish().describe("null while ongoing; ignored without start"),
+  url: z.url().nullish(),
+  bullets,
+  story: localText.nullish(),
+  links,
+  onResume: z.boolean().optional().describe("Include on the PDF résumé"),
+  position: z.number().int(),
+});
+
+const educationBody = z.object({
+  institution: localText,
+  location: localText.nullish(),
+  degree: localText,
+  start: yearMonth.nullish(),
+  end: yearMonth.describe("Graduation; a future month shows as expected"),
+  details: bullets.describe("GPA, thesis, honors: one line each"),
+});
+
+const skillGroupBody = z.object({
+  label: localText,
+  items: bullets,
+  position: z.number().int(),
+});
 export async function getPortfolio() {
-  const [[me], experiences, projects, educations] = await Promise.all([
+  const [[me], experiences, projects, educations, skills] = await Promise.all([
     db.select().from(profile),
-    db.select().from(experience).orderBy(desc(experience.start)),
+    db.select().from(experience),
     db.select().from(project).orderBy(asc(project.position)),
     db.select().from(education).orderBy(desc(education.end)),
+    db.select().from(skillGroup).orderBy(asc(skillGroup.position)),
   ]);
   if (!me) throw new NotFound();
-  return { profile: me, experience: experiences, projects, education: educations };
+  return {
+    profile: me,
+    experience: experiences.toSorted((a, b) =>
+      (b.roles[0]?.start ?? "").localeCompare(a.roles[0]?.start ?? ""),
+    ),
+    projects,
+    education: educations,
+    skills,
+  };
 }
 
 const found = <T>(row: T | undefined) => {
@@ -36,12 +99,15 @@ export const content = {
     .get("/portfolio")
     .meta({ access: "public" })
     .error(NotFound)
-    .openAPI({ summary: "Get the whole portfolio: profile, experience, projects and education" })
+    .openAPI({
+      summary:
+        "Get the whole portfolio in every language: profile, experience, projects, education and skills",
+    })
     .handler(getPortfolio),
   profile: {
     update: owner
       .patch("/profile")
-      .body(createUpdateSchema(profile, { links: links.optional() }).omit({ id: true }))
+      .body(profileBody.partial())
       .openAPI({ summary: "Update the profile" })
       .handler(async ({ body }) =>
         found((await db.update(profile).set(body).where(eq(profile.id, 1)).returning())[0]),
@@ -50,16 +116,16 @@ export const content = {
   experience: {
     create: owner
       .post("/experience")
-      .body(createInsertSchema(experience).omit({ id: true }))
-      .openAPI({ summary: "Add a work experience entry" })
+      .body(experienceBody)
+      .openAPI({ summary: "Add an employer with its roles" })
       .handler(async ({ body }) =>
         found((await db.insert(experience).values(body).returning())[0]),
       ),
     update: owner
       .patch("/experience/:id")
       .params(id)
-      .body(createUpdateSchema(experience).omit({ id: true }))
-      .openAPI({ summary: "Update a work experience entry" })
+      .body(experienceBody.partial())
+      .openAPI({ summary: "Update an employer. Roles are replaced as a whole" })
       .handler(async ({ params, body }) =>
         found(
           (
@@ -70,7 +136,7 @@ export const content = {
     delete: owner
       .delete("/experience/:id")
       .params(id)
-      .openAPI({ summary: "Delete a work experience entry" })
+      .openAPI({ summary: "Delete an employer" })
       .handler(async ({ params }) =>
         found((await db.delete(experience).where(eq(experience.id, params.id)).returning())[0]),
       ),
@@ -78,13 +144,13 @@ export const content = {
   projects: {
     create: owner
       .post("/projects")
-      .body(createInsertSchema(project, { links }))
+      .body(projectBody)
       .openAPI({ summary: "Add a project" })
       .handler(async ({ body }) => found((await db.insert(project).values(body).returning())[0])),
     update: owner
       .patch("/projects/:slug")
       .params(slug)
-      .body(createUpdateSchema(project, { links: links.optional() }))
+      .body(projectBody.partial())
       .openAPI({ summary: "Update a project" })
       .handler(async ({ params, body }) =>
         found(
@@ -102,13 +168,13 @@ export const content = {
   education: {
     create: owner
       .post("/education")
-      .body(createInsertSchema(education).omit({ id: true }))
+      .body(educationBody)
       .openAPI({ summary: "Add an education entry" })
       .handler(async ({ body }) => found((await db.insert(education).values(body).returning())[0])),
     update: owner
       .patch("/education/:id")
       .params(id)
-      .body(createUpdateSchema(education).omit({ id: true }))
+      .body(educationBody.partial())
       .openAPI({ summary: "Update an education entry" })
       .handler(async ({ params, body }) =>
         found(
@@ -121,6 +187,34 @@ export const content = {
       .openAPI({ summary: "Delete an education entry" })
       .handler(async ({ params }) =>
         found((await db.delete(education).where(eq(education.id, params.id)).returning())[0]),
+      ),
+  },
+  skills: {
+    create: owner
+      .post("/skills")
+      .body(skillGroupBody)
+      .openAPI({ summary: "Add a labeled skill group, like Technical or Languages" })
+      .handler(async ({ body }) =>
+        found((await db.insert(skillGroup).values(body).returning())[0]),
+      ),
+    update: owner
+      .patch("/skills/:id")
+      .params(id)
+      .body(skillGroupBody.partial())
+      .openAPI({ summary: "Update a skill group" })
+      .handler(async ({ params, body }) =>
+        found(
+          (
+            await db.update(skillGroup).set(body).where(eq(skillGroup.id, params.id)).returning()
+          )[0],
+        ),
+      ),
+    delete: owner
+      .delete("/skills/:id")
+      .params(id)
+      .openAPI({ summary: "Delete a skill group" })
+      .handler(async ({ params }) =>
+        found((await db.delete(skillGroup).where(eq(skillGroup.id, params.id)).returning())[0]),
       ),
   },
 };
