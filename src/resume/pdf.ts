@@ -56,12 +56,14 @@ function projectLines(item: Portfolio["projects"][number], locale: Locale): Cont
 export function resumeDocument(
   { profile, experience, projects, education, skills }: Portfolio,
   locale: Locale,
+  site: string,
 ) {
   const t = messages[locale];
   const contact: Content[] = [
     ...(profile.location ? [profile.location[locale]] : []),
     { text: profile.email, link: `mailto:${profile.email}` },
     ...(profile.phone ? [profile.phone] : []),
+    { text: site, link: `https://${site}` },
     ...profile.links.map((link) => ({ text: bare(link.url), link: link.url })),
   ].flatMap((part, i) => (i === 0 ? [part] : [" · ", part]));
 
