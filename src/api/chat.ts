@@ -1,5 +1,6 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { sse, sseEvent } from "@rest-rpc/server";
+import { streamText } from "ai";
 import * as z from "zod";
 
 import { base } from "./base.ts";
@@ -10,29 +11,28 @@ const message = z.object({
   content: z.string().min(1).max(2000),
 });
 
-type Message = z.infer<typeof message>;
-
-async function* answer(messages: Message[], signal: AbortSignal) {
+async function* answer(
+  model: { baseURL: string; name: string; apiKey: string | undefined },
+  messages: z.infer<typeof message>[],
+  signal: AbortSignal,
+) {
   const portfolio = await getPortfolio();
-  const stream = new Anthropic().messages.stream(
-    {
-      model: "claude-opus-5-5",
-      max_tokens: 1024,
-      system: `You answer visitors' questions about ${portfolio.profile.name}'s work on their portfolio site. Use only the portfolio below. If the answer isn't in it, say so. Keep answers short and plain.\n\n${JSON.stringify(portfolio)}`,
-      messages,
-    },
-    { signal },
-  );
-  try {
-    for await (const event of stream) {
-      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-        yield sseEvent({ text: event.delta.text });
-      }
-    }
-  } catch (error) {
-    // A failing SSE stream reaches the client only as a dropped connection.
-    console.error("Chat stream failed", error);
-    throw error;
+  const provider = createOpenAICompatible({
+    name: "chat",
+    baseURL: model.baseURL,
+    apiKey: model.apiKey,
+  });
+  const result = streamText({
+    model: provider(model.name),
+    system: `You answer visitors' questions about ${portfolio.profile.name}'s work on their portfolio site. Use only the portfolio below. If the answer isn't in it, say so. Keep answers short and plain.\n\n${JSON.stringify(portfolio)}`,
+    messages,
+    maxOutputTokens: 4096,
+    abortSignal: signal,
+  });
+  for await (const part of result.fullStream) {
+    if (part.type === "text-delta") yield sseEvent({ text: part.text });
+    // The AI SDK logs the error. Rethrowing ends the stream, which is how the client learns.
+    if (part.type === "error") throw part.error;
   }
 }
 
@@ -44,6 +44,11 @@ export const chat = base
   .response(sse(z.object({ text: z.string() })))
   .openAPI({ summary: "Ask about the portfolio. Streams the answer." })
   .handler(({ body, signal, errors }) => {
-    if (!process.env.ANTHROPIC_API_KEY) throw errors.CHAT_UNAVAILABLE();
-    return answer(body.messages, signal);
+    const { AI_BASE_URL, AI_MODEL, AI_API_KEY } = process.env;
+    if (!AI_BASE_URL || !AI_MODEL) throw errors.CHAT_UNAVAILABLE();
+    return answer(
+      { baseURL: AI_BASE_URL, name: AI_MODEL, apiKey: AI_API_KEY },
+      body.messages,
+      signal,
+    );
   });

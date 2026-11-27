@@ -2,6 +2,8 @@ declare namespace NodeJS {
   interface ProcessEnv {
     DATABASE_URL: string;
     OWNER_TOKEN?: string;
-    ANTHROPIC_API_KEY?: string;
+    AI_BASE_URL?: string;
+    AI_MODEL?: string;
+    AI_API_KEY?: string;
   }
 }

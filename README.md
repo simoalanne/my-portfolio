@@ -1,7 +1,7 @@
 # Portfolio
 
 ```sh
-cp .env.example .env   # set OWNER_TOKEN, and ANTHROPIC_API_KEY for the chat
+cp .env.example .env   # set OWNER_TOKEN, and AI_* for the chat
 docker compose up -d
 pnpm install
 pnpm db:push
