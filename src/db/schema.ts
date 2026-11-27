@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
-import { check, date, integer, jsonb, serial, snakeCase, text } from "drizzle-orm/pg-core";
+import { check, date, integer, jsonb, real, serial, snakeCase, text } from "drizzle-orm/pg-core";
+
+import type { ThemeVars } from "../theme/vars.ts";
 
 export type Link = { label: string; url: string };
 
@@ -47,3 +49,14 @@ export const education = snakeCase.table("education", {
   grade: text(),
   thesis: text(),
 });
+
+export const theme = snakeCase.table(
+  "theme",
+  {
+    id: integer().primaryKey().default(1),
+    light: jsonb().$type<ThemeVars>().notNull().default({}),
+    dark: jsonb().$type<ThemeVars>().notNull().default({}),
+    radius: real(),
+  },
+  (t) => [check("theme_singleton", sql`${t.id} = 1`)],
+);
