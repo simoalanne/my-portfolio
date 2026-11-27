@@ -35,7 +35,7 @@ TanStack Start and rest-rpc change fast. Before using an API you're unsure of, r
 - No hand-written fetch wrappers or response types.
 - Routes are owner-only unless `.meta({ access: "public" })`. The owner is whoever sends `Authorization: Bearer $OWNER_TOKEN`.
 - Every route is an operation in `/api/openapi.json` and, unless `src/api/mcp.ts` leaves it out, an MCP tool at `/mcp`. Give each route an `.openAPI({ summary })`: it's the tool description.
-- Content changes go through the API, never through direct database writes.
+- Content changes go through the API, never through direct database writes. The exception is `scripts/seed.ts` (`pnpm db:seed`), which resets a database to the baseline content.
 
 ## UI
 

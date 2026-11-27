@@ -12,6 +12,7 @@
     "test": "vitest",
     "eval:chat": "node --env-file=.env node_modules/vitest/vitest.mjs run src/api/chat.eval.test.ts",
     "db:push": "drizzle-kit push",
+    "db:seed": "node --env-file=.env scripts/seed.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
