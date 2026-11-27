@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 
 import type { Db } from "../db/index.ts";
@@ -63,13 +63,15 @@ const summary = {
   createdAt: resumeVariant.createdAt,
 };
 
-const withUrls = (origin: string) => (row: { id: string; label: string; createdAt: Date }) => ({
-  ...row,
-  pages: Object.fromEntries(locales.map((l) => [l, `${origin}/${l}/${row.id}`])),
-  pdfs: Object.fromEntries(
-    locales.map((l) => [l, `${origin}/api/resume-variants/${row.id}/resume.pdf?locale=${l}`]),
-  ),
-});
+const withUrls =
+  (origin: string) =>
+  <T extends { id: string }>(row: T) => ({
+    ...row,
+    pages: Object.fromEntries(locales.map((l) => [l, `${origin}/${l}/${row.id}`])),
+    pdfs: Object.fromEntries(
+      locales.map((l) => [l, `${origin}/api/resume-variants/${row.id}/resume.pdf?locale=${l}`]),
+    ),
+  });
 
 const owner = base.meta({ access: "owner" }).error(NotFound);
 
@@ -108,6 +110,42 @@ export const resumeVariants = {
         withUrls(origin),
       ),
     ),
+  get: owner
+    .get("/resume-variants/:id")
+    .params(id)
+    .openAPI({ summary: "Get a tailored resume with its content and links" })
+    .handler(async ({ params, context: { db, origin } }) => {
+      const [row] = await db
+        .select({ ...summary, content: resumeVariant.content })
+        .from(resumeVariant)
+        .where(eq(resumeVariant.id, params.id));
+      if (!row) throw new NotFound();
+      return withUrls(origin)(row);
+    }),
+  update: owner
+    .patch("/resume-variants/:id")
+    .params(id)
+    .body(
+      z.object({
+        label: z.string().min(1).optional(),
+        overrides: anyLanguageText(resumeContent.partial())
+          .optional()
+          .describe("Sections to replace, each as a whole; omitted sections stay as saved"),
+      }),
+    )
+    .openAPI({ summary: "Update a tailored resume. Its links stay the same" })
+    .handler(async ({ params, body, context: { db, origin } }) => {
+      const [row] = await db
+        .update(resumeVariant)
+        .set({
+          ...(body.label && { label: body.label }),
+          content: sql`${resumeVariant.content} || ${JSON.stringify(body.overrides ?? {})}::jsonb`,
+        })
+        .where(eq(resumeVariant.id, params.id))
+        .returning(summary);
+      if (!row) throw new NotFound();
+      return withUrls(origin)(row);
+    }),
   delete: owner
     .delete("/resume-variants/:id")
     .params(id)
