@@ -1,7 +1,9 @@
 allowBuilds:
+  esbuild: true
   lefthook: true
   sharp: false
   unrs-resolver: false
+  workerd: true
 minimumReleaseAgeExclude:
   - "@rest-rpc/core@0.8.1"
   - "@rest-rpc/server@0.8.1"

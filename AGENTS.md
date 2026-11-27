@@ -1,16 +1,16 @@
 # Portfolio
 
-Simo Alanne's portfolio: content in Postgres, served by one rest-rpc route tree to the pages, the résumé, the visitor chat, OpenAPI and MCP.
+Simo Alanne's portfolio: content in D1, served by one rest-rpc route tree to the pages, the résumé, the visitor chat, OpenAPI and MCP.
 
 ## Purpose
 
-A practical, minimal portfolio: a landing page, a PDF résumé and a visitor chat, all generated from data in Postgres.
+A practical, minimal portfolio: a landing page, a PDF résumé and a visitor chat, all generated from data in D1.
 
 - Load time and Lighthouse scores beat visual flourish.
 - No content is hard-coded. The content and logic live in this app; hosting, database, model and mail are swappable infrastructure behind config.
 - New features complete the portfolio (a project page, an image, a contact form) and reuse the existing look. They don't redesign it.
 
-TanStack Start, rest-rpc, TanStack Query, React, Tailwind + shadcn (Base UI), Drizzle + Postgres, Vitest, pnpm.
+TanStack Start on Cloudflare Workers, rest-rpc, TanStack Query, React, Tailwind + shadcn (Base UI), Drizzle + D1, Vitest, pnpm.
 
 ## Verify
 
@@ -35,7 +35,7 @@ TanStack Start and rest-rpc change fast. Before using an API you're unsure of, r
 - No hand-written fetch wrappers or response types.
 - Routes are owner-only unless `.meta({ access: "public" })`. The owner is whoever sends `Authorization: Bearer $OWNER_TOKEN`.
 - Every route is an operation in `/api/openapi.json` and, unless `src/api/mcp.ts` leaves it out, an MCP tool at `/mcp`. Give each route an `.openAPI({ summary })`: it's the tool description.
-- Content changes go through the API, never through direct database writes. The exception is `scripts/seed.ts` (`pnpm db:seed`), which resets a database to the baseline content.
+- Content changes go through the API, never through direct database writes. `pnpm db:seed` resets the content to `scripts/seed.ts` through the API too.
 
 ## UI
 
@@ -45,11 +45,11 @@ TanStack Start and rest-rpc change fast. Before using an API you're unsure of, r
 
 ## Data
 
-- Drizzle 1.0. Schema in `src/db/schema.ts`; tables use `snakeCase.table` from `drizzle-orm/pg-core`.
-- Queries go inline in route handlers. No repository or service layer.
-- `pnpm db:push` applies schema changes. No migrations until there is data to keep.
+- Drizzle 1.0 on D1 (SQLite). Schema in `src/db/schema.ts`; tables use `snakeCase.table` from `drizzle-orm/sqlite-core`.
+- Queries go inline in route handlers, on `context.db`. No repository or service layer. Only Worker code imports `src/db/index.ts` and `cloudflare:workers`, so the router stays importable from Node.
+- After a schema change, `pnpm db:generate` writes a migration to `migrations/`, `pnpm db:migrate` applies it locally and `pnpm db:migrate:remote` in production.
 
 ## Tests
 
 - Add a test only when asked or when logic is easy to get wrong. Test behavior, not implementation details, markup or error messages.
-- `foo.test.ts` next to `foo.ts`. Test routes through `createClient(router, { origin: "http://localhost", mountPath: "/api", fetch: app.fetch })` from `@rest-rpc/server`.
+- `foo.test.ts` next to `foo.ts`. Test routes through `createClient(router, { origin: "http://localhost", mountPath: "/api", fetch: app.fetch })` from `@rest-rpc/server`, with an app built in the test, since `src/api/app.ts` needs the Workers runtime.

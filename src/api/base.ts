@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 
 import { route } from "@rest-rpc/server";
 
+import type { Db } from "../db/index.ts";
+
 export type Principal = "visitor" | "owner";
 
 export function principalOf(authorization: string | null): Principal {
@@ -17,13 +19,13 @@ export function principalOf(authorization: string | null): Principal {
 declare module "@rest-rpc/server" {
   interface DefaultMeta {
     access: "public" | "owner";
-    rateLimit?: { requests: number; windowSeconds: number };
+    rateLimit?: "chat";
   }
 }
 
 // Routes are owner-only unless their meta says otherwise.
 export const base = route
-  .$context<{ principal: Principal }>()
+  .$context<{ principal: Principal; db: Db }>()
   .error("UNAUTHORIZED", { status: 401 })
   .use(({ route, context, errors, next }) => {
     if (route.meta?.access !== "public" && context.principal !== "owner") {

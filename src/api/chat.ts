@@ -23,7 +23,7 @@ const body = z.object({
 
 export const chat = base
   .post("/chat")
-  .meta({ access: "public", rateLimit: { requests: 10, windowSeconds: 60 } })
+  .meta({ access: "public", rateLimit: "chat" })
   .body(body)
   .error(TooManyRequests)
   .error("INVALID_MESSAGES", { status: 400 })
@@ -32,18 +32,23 @@ export const chat = base
     summary:
       "Ask about the portfolio. Takes and streams AI SDK UI messages, including reasoning when the model returns it.",
   })
-  .handler(async ({ body, signal, errors }) => {
+  .handler(async ({ body, signal, errors, context }) => {
     const { AI_BASE_URL, AI_MODEL, AI_API_KEY } = process.env;
     if (!AI_BASE_URL || !AI_MODEL) throw errors.CHAT_UNAVAILABLE();
     const validated = await safeValidateUIMessages({ messages: body.messages });
     if (!validated.success) throw errors.INVALID_MESSAGES();
 
-    const portfolio = await getPortfolio();
+    const portfolio = await getPortfolio(context.db);
     const { name } = portfolio.profile;
     const provider = createOpenAICompatible({
       name: "chat",
       baseURL: AI_BASE_URL,
       apiKey: AI_API_KEY,
+      // OpenAI's current models reject max_tokens, the older name for the output limit.
+      transformRequestBody: ({ max_tokens, ...body }) => ({
+        ...body,
+        max_completion_tokens: max_tokens,
+      }),
     });
     const result = streamText({
       model: provider(AI_MODEL),

@@ -1,6 +1,5 @@
 import * as z from "zod";
 
-import { db } from "../db/index.ts";
 import { theme } from "../db/schema.ts";
 import { themeVars } from "../theme/vars.ts";
 import { base } from "./base.ts";
@@ -15,7 +14,7 @@ export const themeRoutes = {
       summary:
         "Get the color and radius overrides on top of the default shadcn theme, per light and dark mode",
     })
-    .handler(async () => {
+    .handler(async ({ context: { db } }) => {
       const [row] = await db.select(columns).from(theme);
       return row ?? { light: {}, dark: {}, radius: null };
     }),
@@ -36,7 +35,7 @@ export const themeRoutes = {
       summary:
         "Update the theme. Each given field replaces its current value; unset tokens and a null radius fall back to the defaults",
     })
-    .handler(async ({ body }) => {
+    .handler(async ({ body, context: { db } }) => {
       const [row] = await db
         .insert(theme)
         .values(body)

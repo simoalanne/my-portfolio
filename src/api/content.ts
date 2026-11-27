@@ -2,7 +2,7 @@ import { routeError } from "@rest-rpc/server";
 import { asc, desc, eq } from "drizzle-orm";
 import * as z from "zod";
 
-import { db } from "../db/index.ts";
+import type { Db } from "../db/index.ts";
 import {
   bullets,
   education,
@@ -67,7 +67,7 @@ const skillGroupBody = z.object({
   items: bullets,
   position: z.number().int(),
 });
-export async function getPortfolio() {
+export async function getPortfolio(db: Db) {
   const [[me], experiences, projects, educations, skills] = await Promise.all([
     db.select().from(profile),
     db.select().from(experience),
@@ -103,13 +103,28 @@ export const content = {
       summary:
         "Get the whole portfolio in every language: profile, experience, projects, education and skills",
     })
-    .handler(getPortfolio),
+    .handler(({ context }) => getPortfolio(context.db)),
   profile: {
+    set: owner
+      .put("/profile")
+      .body(profileBody)
+      .openAPI({ summary: "Create or replace the profile" })
+      .handler(async ({ body, context: { db } }) =>
+        found(
+          (
+            await db
+              .insert(profile)
+              .values(body)
+              .onConflictDoUpdate({ target: profile.id, set: body })
+              .returning()
+          )[0],
+        ),
+      ),
     update: owner
       .patch("/profile")
       .body(profileBody.partial())
       .openAPI({ summary: "Update the profile" })
-      .handler(async ({ body }) =>
+      .handler(async ({ body, context: { db } }) =>
         found((await db.update(profile).set(body).where(eq(profile.id, 1)).returning())[0]),
       ),
   },
@@ -118,7 +133,7 @@ export const content = {
       .post("/experience")
       .body(experienceBody)
       .openAPI({ summary: "Add an employer with its roles" })
-      .handler(async ({ body }) =>
+      .handler(async ({ body, context: { db } }) =>
         found((await db.insert(experience).values(body).returning())[0]),
       ),
     update: owner
@@ -126,7 +141,7 @@ export const content = {
       .params(id)
       .body(experienceBody.partial())
       .openAPI({ summary: "Update an employer. Roles are replaced as a whole" })
-      .handler(async ({ params, body }) =>
+      .handler(async ({ params, body, context: { db } }) =>
         found(
           (
             await db.update(experience).set(body).where(eq(experience.id, params.id)).returning()
@@ -137,7 +152,7 @@ export const content = {
       .delete("/experience/:id")
       .params(id)
       .openAPI({ summary: "Delete an employer" })
-      .handler(async ({ params }) =>
+      .handler(async ({ params, context: { db } }) =>
         found((await db.delete(experience).where(eq(experience.id, params.id)).returning())[0]),
       ),
   },
@@ -146,13 +161,15 @@ export const content = {
       .post("/projects")
       .body(projectBody)
       .openAPI({ summary: "Add a project" })
-      .handler(async ({ body }) => found((await db.insert(project).values(body).returning())[0])),
+      .handler(async ({ body, context: { db } }) =>
+        found((await db.insert(project).values(body).returning())[0]),
+      ),
     update: owner
       .patch("/projects/:slug")
       .params(slug)
       .body(projectBody.partial())
       .openAPI({ summary: "Update a project" })
-      .handler(async ({ params, body }) =>
+      .handler(async ({ params, body, context: { db } }) =>
         found(
           (await db.update(project).set(body).where(eq(project.slug, params.slug)).returning())[0],
         ),
@@ -161,7 +178,7 @@ export const content = {
       .delete("/projects/:slug")
       .params(slug)
       .openAPI({ summary: "Delete a project" })
-      .handler(async ({ params }) =>
+      .handler(async ({ params, context: { db } }) =>
         found((await db.delete(project).where(eq(project.slug, params.slug)).returning())[0]),
       ),
   },
@@ -170,13 +187,15 @@ export const content = {
       .post("/education")
       .body(educationBody)
       .openAPI({ summary: "Add an education entry" })
-      .handler(async ({ body }) => found((await db.insert(education).values(body).returning())[0])),
+      .handler(async ({ body, context: { db } }) =>
+        found((await db.insert(education).values(body).returning())[0]),
+      ),
     update: owner
       .patch("/education/:id")
       .params(id)
       .body(educationBody.partial())
       .openAPI({ summary: "Update an education entry" })
-      .handler(async ({ params, body }) =>
+      .handler(async ({ params, body, context: { db } }) =>
         found(
           (await db.update(education).set(body).where(eq(education.id, params.id)).returning())[0],
         ),
@@ -185,7 +204,7 @@ export const content = {
       .delete("/education/:id")
       .params(id)
       .openAPI({ summary: "Delete an education entry" })
-      .handler(async ({ params }) =>
+      .handler(async ({ params, context: { db } }) =>
         found((await db.delete(education).where(eq(education.id, params.id)).returning())[0]),
       ),
   },
@@ -194,7 +213,7 @@ export const content = {
       .post("/skills")
       .body(skillGroupBody)
       .openAPI({ summary: "Add a labeled skill group, like Technical or Languages" })
-      .handler(async ({ body }) =>
+      .handler(async ({ body, context: { db } }) =>
         found((await db.insert(skillGroup).values(body).returning())[0]),
       ),
     update: owner
@@ -202,7 +221,7 @@ export const content = {
       .params(id)
       .body(skillGroupBody.partial())
       .openAPI({ summary: "Update a skill group" })
-      .handler(async ({ params, body }) =>
+      .handler(async ({ params, body, context: { db } }) =>
         found(
           (
             await db.update(skillGroup).set(body).where(eq(skillGroup.id, params.id)).returning()
@@ -213,7 +232,7 @@ export const content = {
       .delete("/skills/:id")
       .params(id)
       .openAPI({ summary: "Delete a skill group" })
-      .handler(async ({ params }) =>
+      .handler(async ({ params, context: { db } }) =>
         found((await db.delete(skillGroup).where(eq(skillGroup.id, params.id)).returning())[0]),
       ),
   },

@@ -10,8 +10,8 @@ export const resume = base
   .meta({ access: "public" })
   .query(z.object({ locale }))
   .openAPI({ summary: "Download the résumé as a PDF" })
-  .handler(async ({ query }) => {
-    const portfolio = await getPortfolio();
+  .handler(async ({ query, context }) => {
+    const portfolio = await getPortfolio(context.db);
     const pdf = await resumeDocument(portfolio, query.locale).getBuffer();
     const filename = `${portfolio.profile.name} – ${messages[query.locale].resume}.pdf`;
     return new Response(new Uint8Array(pdf), {

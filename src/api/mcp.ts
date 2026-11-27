@@ -2,6 +2,7 @@ import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotoc
 import { createToolsFromRoutes } from "@rest-rpc/server";
 import * as z from "zod";
 
+import { db } from "../db/index.ts";
 import { principalOf } from "./base.ts";
 import { router } from "./router.ts";
 
@@ -23,7 +24,7 @@ const mcp = createMcpHandler(() => {
         inputSchema: fromJsonSchema<Record<string, unknown>>(inputSchema),
         ...(outputSchema && { outputSchema: fromJsonSchema(outputSchema) }),
       },
-      (args) => call(args, { context: { principal: "owner" } }),
+      (args) => call(args, { context: { principal: "owner", db } }),
     );
   }
   return server;

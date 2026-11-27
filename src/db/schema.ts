@@ -1,11 +1,9 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, integer, json, real, serial, snakeCase, text } from "drizzle-orm/pg-core";
+import { check, integer, real, snakeCase, text } from "drizzle-orm/sqlite-core";
 import * as z from "zod";
 
 import { localized } from "../i18n/locale.ts";
 import type { ThemeVars } from "../theme/vars.ts";
-
-// Only types that also exist in SQLite, so the schema can move to D1.
 
 export const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Expected YYYY-MM");
 
@@ -33,50 +31,50 @@ export const profile = snakeCase.table(
     name: text().notNull(),
     email: text().notNull(),
     phone: text(),
-    location: json().$type<Text>(),
-    headline: json().$type<Text>().notNull(),
-    summary: json().$type<Text>().notNull(),
-    links: json().$type<z.infer<typeof links>>().notNull(),
+    location: text({ mode: "json" }).$type<Text>(),
+    headline: text({ mode: "json" }).$type<Text>().notNull(),
+    summary: text({ mode: "json" }).$type<Text>().notNull(),
+    links: text({ mode: "json" }).$type<z.infer<typeof links>>().notNull(),
   },
   (t) => [check("profile_singleton", sql`${t.id} = 1`)],
 );
 
 export const experience = snakeCase.table("experience", {
-  id: serial().primaryKey(),
+  id: integer().primaryKey({ autoIncrement: true }),
   organization: text().notNull(),
-  location: json().$type<Text>(),
-  roles: json().$type<z.infer<typeof roles>>().notNull(),
+  location: text({ mode: "json" }).$type<Text>(),
+  roles: text({ mode: "json" }).$type<z.infer<typeof roles>>().notNull(),
 });
 
 export const project = snakeCase.table("project", {
   slug: text().primaryKey(),
   name: text().notNull(),
-  tagline: json().$type<Text>().notNull(),
-  role: json().$type<Text>(),
+  tagline: text({ mode: "json" }).$type<Text>().notNull(),
+  role: text({ mode: "json" }).$type<Text>(),
   start: text(),
   end: text(),
   url: text(),
-  bullets: json().$type<Bullets>().notNull(),
-  story: json().$type<Text>(),
-  links: json().$type<z.infer<typeof links>>().notNull(),
-  onResume: boolean().notNull().default(false),
+  bullets: text({ mode: "json" }).$type<Bullets>().notNull(),
+  story: text({ mode: "json" }).$type<Text>(),
+  links: text({ mode: "json" }).$type<z.infer<typeof links>>().notNull(),
+  onResume: integer({ mode: "boolean" }).notNull().default(false),
   position: integer().notNull(),
 });
 
 export const education = snakeCase.table("education", {
-  id: serial().primaryKey(),
-  institution: json().$type<Text>().notNull(),
-  location: json().$type<Text>(),
-  degree: json().$type<Text>().notNull(),
+  id: integer().primaryKey({ autoIncrement: true }),
+  institution: text({ mode: "json" }).$type<Text>().notNull(),
+  location: text({ mode: "json" }).$type<Text>(),
+  degree: text({ mode: "json" }).$type<Text>().notNull(),
   start: text(),
   end: text().notNull(),
-  details: json().$type<Bullets>().notNull(),
+  details: text({ mode: "json" }).$type<Bullets>().notNull(),
 });
 
 export const skillGroup = snakeCase.table("skill_group", {
-  id: serial().primaryKey(),
-  label: json().$type<Text>().notNull(),
-  items: json().$type<Bullets>().notNull(),
+  id: integer().primaryKey({ autoIncrement: true }),
+  label: text({ mode: "json" }).$type<Text>().notNull(),
+  items: text({ mode: "json" }).$type<Bullets>().notNull(),
   position: integer().notNull(),
 });
 
@@ -84,8 +82,8 @@ export const theme = snakeCase.table(
   "theme",
   {
     id: integer().primaryKey().default(1),
-    light: json().$type<ThemeVars>().notNull().default({}),
-    dark: json().$type<ThemeVars>().notNull().default({}),
+    light: text({ mode: "json" }).$type<ThemeVars>().notNull().default({}),
+    dark: text({ mode: "json" }).$type<ThemeVars>().notNull().default({}),
     radius: real(),
   },
   (t) => [check("theme_singleton", sql`${t.id} = 1`)],

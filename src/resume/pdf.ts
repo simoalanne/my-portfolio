@@ -1,3 +1,8 @@
+import { registerStdFonts } from "pdfkit";
+import TimesBold from "pdfkit/standard-fonts/TimesBold";
+import TimesBoldItalic from "pdfkit/standard-fonts/TimesBoldItalic";
+import TimesItalic from "pdfkit/standard-fonts/TimesItalic";
+import TimesRoman from "pdfkit/standard-fonts/TimesRoman";
 import pdfmake from "pdfmake";
 import type { Content } from "pdfmake/interfaces";
 
@@ -5,6 +10,9 @@ import type { getPortfolio } from "../api/content.ts";
 import { dateRange, messages, type Locale } from "../i18n/locale.ts";
 
 type Portfolio = Awaited<ReturnType<typeof getPortfolio>>;
+
+// Bundled, pdfkit can't load its font data from disk, so it is imported here.
+registerStdFonts(TimesRoman, TimesBold, TimesItalic, TimesBoldItalic);
 
 pdfmake.setFonts({
   Times: {

@@ -1,14 +1,10 @@
 import { DefaultChatTransport, readUIMessageStream } from "ai";
 import { describe, expect, it } from "vitest";
 
-// Calls the real model and database, so it runs only through `pnpm eval:chat`.
-describe.skipIf(!process.env.AI_BASE_URL)("chat", { timeout: 300_000 }, () => {
+// Asks a running server's real model, so it runs only through `pnpm eval:chat`.
+describe.skipIf(!process.env.EVAL_URL)("chat", { timeout: 300_000 }, () => {
   async function ask(question: string) {
-    const { app } = await import("./app");
-    const transport = new DefaultChatTransport({
-      api: "http://localhost/api/chat",
-      fetch: (input, init) => app.fetch(new Request(input, init)),
-    });
+    const transport = new DefaultChatTransport({ api: `${process.env.EVAL_URL}/api/chat` });
     const stream = await transport.sendMessages({
       chatId: "eval",
       trigger: "submit-message",
