@@ -21,6 +21,7 @@ const app = createApp(
     context: (request) => ({
       principal: principalOf(request.headers.get("authorization")),
       db,
+      origin: new URL(request.url).origin,
       request,
     }),
   },

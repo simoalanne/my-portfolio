@@ -3,9 +3,11 @@ import { renderToReadableStream } from "react-dom/server";
 import * as z from "zod";
 
 import { root } from "@/api/base";
-import { getPortfolio } from "@/api/content";
+import { getPortfolio, type ResumeContent } from "@/api/content";
+import { getVariant } from "@/api/resume";
 import { getTheme } from "@/api/theme";
-import { isLocale, localeCookie, requestLocale } from "@/i18n/locale";
+import type { Db } from "@/db";
+import { isLocale, localeCookie, requestLocale, type Locale } from "@/i18n/locale";
 import { portfolioMarkdown } from "@/portfolio/markdown";
 import { themeCss } from "@/theme/vars";
 
@@ -19,6 +21,23 @@ const cacheForever = {
 
 export function pageRoutes(assets: Assets) {
   const page = root.meta({ access: "public" });
+  const render = async (db: Db, locale: Locale, portfolio: ResumeContent, variant?: string) => {
+    const html = await renderToReadableStream(
+      <Page
+        locale={locale}
+        portfolio={portfolio}
+        variant={variant}
+        themeCss={themeCss(await getTheme(db))}
+        assets={assets}
+      />,
+    );
+    return new Response(html, {
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "set-cookie": `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`,
+      },
+    });
+  };
   return {
     home: page
       .get("/")
@@ -40,21 +59,17 @@ export function pageRoutes(assets: Assets) {
       .params(z.object({ locale: z.string() }))
       .handler(async ({ params, context: { db } }) => {
         if (!isLocale(params.locale)) return Response.redirect("/en", 302);
-        const [portfolio, theme] = await Promise.all([getPortfolio(db), getTheme(db)]);
-        const html = await renderToReadableStream(
-          <Page
-            locale={params.locale}
-            portfolio={portfolio}
-            themeCss={themeCss(theme)}
-            assets={assets}
-          />,
-        );
-        return new Response(html, {
-          headers: {
-            "content-type": "text/html; charset=utf-8",
-            "set-cookie": `${localeCookie}=${params.locale}; path=/; max-age=31536000; samesite=lax`,
-          },
-        });
+        return render(db, params.locale, await getPortfolio(db));
+      }),
+    variant: page
+      .get("/:locale/:id")
+      .params(z.object({ locale: z.string(), id: z.string() }))
+      .handler(async ({ params, context: { db } }) => {
+        const locale = isLocale(params.locale) ? params.locale : "en";
+        const content = await getVariant(db, params.id);
+        if (!content) return Response.redirect(`/${locale}`, 302);
+        if (locale !== params.locale) return Response.redirect(`/${locale}/${params.id}`, 302);
+        return render(db, locale, content, params.id);
       }),
     robots: route.get("/robots.txt").static(
       new Response("User-agent: *\nDisallow: /api/\nDisallow: /mcp\n", {

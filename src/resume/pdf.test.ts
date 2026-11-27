@@ -8,7 +8,6 @@ it("renders a PDF from the portfolio", async () => {
   const pdf = await resumeDocument(
     {
       profile: {
-        id: 1,
         name: "Test Person",
         email: "test@example.com",
         phone: null,
@@ -20,7 +19,6 @@ it("renders a PDF from the portfolio", async () => {
       },
       experience: [
         {
-          id: 1,
           organization: "Työpaikka Oy",
           location: null,
           roles: [

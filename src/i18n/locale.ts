@@ -44,8 +44,8 @@ const month = (yearMonth: string, locale: Locale) =>
 
 export function dateRange(
   locale: Locale,
-  start: string | null,
-  end: string | null,
+  start: string | null | undefined,
+  end: string | null | undefined,
   today = new Date().toISOString().slice(0, 7),
 ) {
   const t = messages[locale];

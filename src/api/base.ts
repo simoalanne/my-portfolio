@@ -24,7 +24,7 @@ declare module "@rest-rpc/server" {
 }
 
 export const root = route
-  .$context<{ principal: Principal; db: Db }>()
+  .$context<{ principal: Principal; db: Db; origin: string }>()
   .error("UNAUTHORIZED", { status: 401 })
   .use(({ route, context, errors, next }) => {
     if (route.meta?.access !== "public" && context.principal !== "owner") {

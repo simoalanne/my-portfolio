@@ -17,7 +17,7 @@ import {
 } from "../db/schema.ts";
 import { base } from "./base.ts";
 
-const NotFound = routeError("NOT_FOUND", { status: 404 });
+export const NotFound = routeError("NOT_FOUND", { status: 404 });
 
 const id = z.object({ id: z.coerce.number<number>().int() });
 const slug = z.object({ slug: z.string() });
@@ -68,6 +68,15 @@ const skillGroupBody = z.object({
   items: bullets,
   position: z.number().int(),
 });
+export const resumeContent = z.object({
+  profile: profileBody,
+  experience: z.array(experienceBody),
+  projects: z.array(projectBody.extend({ position: z.number().int().optional() })),
+  education: z.array(educationBody),
+  skills: z.array(skillGroupBody.extend({ position: z.number().int().optional() })),
+});
+export type ResumeContent = z.infer<typeof resumeContent>;
+
 export type Portfolio = Awaited<ReturnType<typeof getPortfolio>>;
 
 export async function getPortfolio(db: Db) {

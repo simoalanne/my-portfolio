@@ -1,4 +1,4 @@
-import type { Portfolio } from "@/api/content";
+import type { ResumeContent as Portfolio } from "@/api/content";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { dateRange } from "@/i18n/locale";
@@ -58,7 +58,7 @@ export function Experience({ items }: { items: Portfolio["experience"] }) {
   return (
     <Section title={t.experience}>
       {items.map((item) => (
-        <Card key={item.id}>
+        <Card key={item.organization}>
           <CardHeader>
             <CardTitle>{item.organization}</CardTitle>
             {item.location && <CardDescription>{item.location[locale]}</CardDescription>}
@@ -107,7 +107,7 @@ export function Education({ items }: { items: Portfolio["education"] }) {
   return (
     <Section title={t.education}>
       {items.map((item) => (
-        <div key={item.id} className="flex flex-col gap-1 text-sm">
+        <div key={item.degree[locale]} className="flex flex-col gap-1 text-sm">
           <p className="font-medium">{item.institution[locale]}</p>
           <p>
             {item.degree[locale]} · {dateRange(locale, item.start, item.end)}
@@ -129,7 +129,7 @@ export function Skills({ groups }: { groups: Portfolio["skills"] }) {
   return (
     <Section title={t.skills}>
       {groups.map((group) => (
-        <div key={group.id} className="flex flex-col gap-2">
+        <div key={group.label[locale]} className="flex flex-col gap-2">
           <p className="text-sm font-medium">{group.label[locale]}</p>
           <div className="flex flex-wrap gap-2">
             {group.items[locale].map((skill) => (

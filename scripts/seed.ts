@@ -192,7 +192,9 @@ const skills = [
   },
 ];
 
-const app = createApp(router, { context: () => ({ principal: "owner" as const, db }) });
+const app = createApp(router, {
+  context: () => ({ principal: "owner" as const, db, origin: "http://seed" }),
+});
 const client = createClient(router, { origin: "http://seed", fetch: app.fetch });
 
 await client.profile.set({ body: profile });

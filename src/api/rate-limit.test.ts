@@ -14,7 +14,7 @@ const router = {
 };
 const app = createApp(router, {
   interceptors: [rateLimit],
-  context: { principal: "visitor" as const, db: undefined as never },
+  context: { principal: "visitor" as const, db: undefined as never, origin: "http://localhost" },
 });
 const clientFrom = (ip: string) =>
   createClient(router, {

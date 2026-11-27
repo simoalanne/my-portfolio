@@ -1,7 +1,18 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, integer, jsonb, real, snakeCase, text } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  integer,
+  jsonb,
+  real,
+  snakeCase,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import * as z from "zod";
 
+import type { ResumeContent } from "../api/content.ts";
 import { localized } from "../i18n/schema.ts";
 import type { ThemeVars } from "../theme/vars.ts";
 
@@ -89,3 +100,10 @@ export const theme = snakeCase.table(
   },
   (t) => [check("theme_singleton", sql`${t.id} = 1`)],
 );
+
+export const resumeVariant = snakeCase.table("resume_variant", {
+  id: uuid().primaryKey().defaultRandom(),
+  label: text().notNull(),
+  content: jsonb().$type<ResumeContent>().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

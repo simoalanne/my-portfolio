@@ -1,7 +1,7 @@
 import pdfmake from "pdfmake";
 import type { Content } from "pdfmake/interfaces";
 
-import type { Portfolio } from "../api/content.ts";
+import type { ResumeContent } from "../api/content.ts";
 import { dateRange, messages, type Locale } from "../i18n/locale.ts";
 
 pdfmake.setFonts({
@@ -27,7 +27,7 @@ const heading = (text: string): Content => [
 
 const bullets = (items: string[]): Content => ({ ul: items, margin: [0, 2, 0, 0] });
 
-function projectLines(item: Portfolio["projects"][number], locale: Locale): Content[] {
+function projectLines(item: ResumeContent["projects"][number], locale: Locale): Content[] {
   const dates = item.start ? dateRange(locale, item.start, item.end) : "";
   const link = item.url ? { text: bare(item.url), link: item.url } : "";
   const second = item.role || (dates && link);
@@ -41,7 +41,7 @@ function projectLines(item: Portfolio["projects"][number], locale: Locale): Cont
 }
 
 export function resumeDocument(
-  { profile, experience, projects, education, skills }: Portfolio,
+  { profile, experience, projects, education, skills }: ResumeContent,
   locale: Locale,
 ) {
   const t = messages[locale];
