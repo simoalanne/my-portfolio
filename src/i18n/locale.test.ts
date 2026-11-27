@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateRange, preferredLocale } from "./locale";
+import { dateRange, preferredLocale, requestLocale } from "./locale";
 
 describe("preferredLocale", () => {
   it("picks the first supported language by quality", () => {
@@ -13,6 +13,21 @@ describe("preferredLocale", () => {
     expect(preferredLocale(null)).toBe("en");
     expect(preferredLocale("de,sv")).toBe("en");
     expect(preferredLocale("fi;q=0")).toBe("en");
+  });
+});
+
+describe("requestLocale", () => {
+  const request = (headers: Record<string, string>) =>
+    new Request("http://localhost/", { headers });
+
+  it("prefers the chosen language over the browser's", () => {
+    expect(requestLocale(request({ cookie: "a=1; locale=fi", "accept-language": "en" }))).toBe(
+      "fi",
+    );
+  });
+
+  it("ignores an unsupported cookie value", () => {
+    expect(requestLocale(request({ cookie: "locale=sv", "accept-language": "fi" }))).toBe("fi");
   });
 });
 

@@ -12,6 +12,17 @@ export const locale = z.enum(Object.keys(json) as Locale[]);
 export const localized = <T extends z.ZodType>(value: T) =>
   z.object(Object.fromEntries(locale.options.map((l) => [l, value])) as Record<Locale, T>);
 
+// Set when a visitor picks a language, so it wins over the browser's preference.
+export const localeCookie = "locale";
+
+export function requestLocale(request: Request): Locale {
+  const cookie = request.headers
+    .get("cookie")
+    ?.match(new RegExp(`(?:^|;\\s*)${localeCookie}=([^;]+)`))?.[1];
+  const chosen = locale.safeParse(cookie);
+  return chosen.success ? chosen.data : preferredLocale(request.headers.get("accept-language"));
+}
+
 // The first supported language in the visitor's Accept-Language order, else English.
 export function preferredLocale(acceptLanguage: string | null): Locale {
   const ranked = (acceptLanguage ?? "")

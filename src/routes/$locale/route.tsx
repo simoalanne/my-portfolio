@@ -4,6 +4,7 @@ import { getRequest } from "@tanstack/react-start/server";
 
 import { ChatLauncher } from "@/chat/launcher";
 import { locale, messages } from "@/i18n/locale";
+import { LocaleSwitcher } from "@/i18n/locale-switcher";
 import { portfolioQuery } from "@/portfolio/query";
 import { ModeToggle } from "@/theme/mode";
 
@@ -48,7 +49,10 @@ export const Route = createFileRoute("/$locale")({
 function Layout() {
   return (
     <>
-      <ModeToggle className="fixed top-4 right-4" />
+      <div className="fixed top-4 right-4 flex gap-1">
+        <LocaleSwitcher />
+        <ModeToggle />
+      </div>
       <Outlet />
       <ChatLauncher />
     </>

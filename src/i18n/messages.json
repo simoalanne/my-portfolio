@@ -15,7 +15,10 @@
     "toggleMode": "Toggle dark mode",
     "resume": "Résumé",
     "thinking": "Thinking…",
-    "reasoning": "Reasoning"
+    "reasoning": "Reasoning",
+    "language": "Language",
+    "languageName": "English",
+    "flag": "🇬🇧"
   },
   "fi": {
     "profile": "Profiili",
@@ -33,6 +36,9 @@
     "toggleMode": "Vaihda tumma tila",
     "resume": "Ansioluettelo",
     "thinking": "Ajattelee…",
-    "reasoning": "Päättely"
+    "reasoning": "Päättely",
+    "language": "Kieli",
+    "languageName": "Suomi",
+    "flag": "🇫🇮"
   }
 }
