@@ -45,7 +45,8 @@ export function Intro({ profile }: { profile: Portfolio["profile"] }) {
       <p className="text-xl text-muted-foreground">{profile.headline[locale]}</p>
       <p>{profile.summary[locale]}</p>
       <p className="text-sm text-muted-foreground">
-        {profile.location[locale]} · <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        {profile.location && `${profile.location[locale]} · `}
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
       </p>
       <Links links={profile.links} />
     </header>

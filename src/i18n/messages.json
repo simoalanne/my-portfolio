@@ -1,5 +1,6 @@
 {
   "en": {
+    "profile": "Profile",
     "description": "Portfolio and résumé",
     "experience": "Experience",
     "projects": "Projects",
@@ -15,6 +16,7 @@
     "resume": "Résumé"
   },
   "fi": {
+    "profile": "Profiili",
     "description": "Portfolio ja ansioluettelo",
     "experience": "Työkokemus",
     "projects": "Projektit",

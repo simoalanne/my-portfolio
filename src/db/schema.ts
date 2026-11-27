@@ -33,7 +33,7 @@ export const profile = snakeCase.table(
     name: text().notNull(),
     email: text().notNull(),
     phone: text(),
-    location: json().$type<Text>().notNull(),
+    location: json().$type<Text>(),
     headline: json().$type<Text>().notNull(),
     summary: json().$type<Text>().notNull(),
     links: json().$type<z.infer<typeof links>>().notNull(),

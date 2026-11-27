@@ -30,13 +30,28 @@ const heading = (text: string): Content => [
 
 const bullets = (items: string[]): Content => ({ ul: items, margin: [0, 2, 0, 0] });
 
+// Dates and the link share the right edge: the link moves up when there are no dates,
+// and the second line is dropped when it would be empty.
+function projectLines(item: Portfolio["projects"][number], locale: Locale): Content[] {
+  const dates = item.start ? dateRange(locale, item.start, item.end) : "";
+  const link = item.url ? { text: bare(item.url), link: item.url } : "";
+  const second = item.role || (dates && link);
+  return [
+    line({ text: item.name, bold: true }, dates || link),
+    ...(second
+      ? [line({ text: item.role?.[locale] ?? "", italics: true }, dates ? link : "")]
+      : []),
+    bullets(item.bullets[locale]),
+  ];
+}
+
 export function resumeDocument(
   { profile, experience, projects, education, skills }: Portfolio,
   locale: Locale,
 ) {
   const t = messages[locale];
   const contact: Content[] = [
-    profile.location[locale],
+    ...(profile.location ? [profile.location[locale]] : []),
     { text: profile.email, link: `mailto:${profile.email}` },
     ...(profile.phone ? [profile.phone] : []),
     ...profile.links.map((link) => ({ text: bare(link.url), link: link.url })),
@@ -45,6 +60,9 @@ export function resumeDocument(
   const content: Content[] = [
     { text: profile.name, fontSize: 18, bold: true, alignment: "center" },
     { text: contact, alignment: "center", margin: [0, 2, 0, 0] },
+
+    heading(t.profile),
+    { text: profile.summary[locale], margin: [0, 6, 0, 0] },
 
     heading(t.education),
     ...education.map((item): Content => ({
@@ -80,17 +98,7 @@ export function resumeDocument(
     content.push(
       heading(t.projects),
       ...resumeProjects.map((item): Content => ({
-        stack: [
-          line(
-            { text: item.name, bold: true },
-            item.start ? dateRange(locale, item.start, item.end) : "",
-          ),
-          line(
-            { text: item.role?.[locale] ?? "", italics: true },
-            item.url ? { text: bare(item.url), link: item.url } : "",
-          ),
-          bullets(item.bullets[locale]),
-        ],
+        stack: projectLines(item, locale),
         margin: [0, 6, 0, 0],
       })),
     );

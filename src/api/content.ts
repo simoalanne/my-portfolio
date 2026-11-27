@@ -26,7 +26,7 @@ const profileBody = z.object({
   name: z.string().min(1),
   email: z.email(),
   phone: z.string().min(1).nullish(),
-  location: localText,
+  location: localText.nullish(),
   headline: localText,
   summary: localText,
   links,
