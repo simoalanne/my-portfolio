@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Chat } from "@/chat/chat";
 import { Separator } from "@/components/ui/separator";
 import { useLocale, useMessages } from "@/i18n/use-messages";
 import { portfolioQuery } from "@/portfolio/query";
@@ -26,7 +25,6 @@ function Home() {
         {t.downloadResume}
       </a>
       <Separator />
-      <Chat />
       <Experience items={data.experience} />
       <Projects items={data.projects} />
       <Education items={data.education} />

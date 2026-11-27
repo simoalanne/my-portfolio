@@ -5,7 +5,8 @@ import * as z from "zod";
 import { principalOf } from "./base.ts";
 import { router } from "./router.ts";
 
-const { resume: _pdf, ...toolRoutes } = router;
+// The PDF and the chat stream are for browsers; an agent reads the portfolio directly.
+const { resume: _pdf, chat: _chat, ...toolRoutes } = router;
 
 const tools = createToolsFromRoutes(toolRoutes, {
   schemaConverter: (schema, io) => z.toJSONSchema(schema as z.ZodType, { io }),

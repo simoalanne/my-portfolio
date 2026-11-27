@@ -2,6 +2,7 @@ import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 
+import { ChatLauncher } from "@/chat/launcher";
 import { locale, messages } from "@/i18n/locale";
 import { portfolioQuery } from "@/portfolio/query";
 import { ModeToggle } from "@/theme/mode";
@@ -49,6 +50,7 @@ function Layout() {
     <>
       <ModeToggle className="fixed top-4 right-4" />
       <Outlet />
+      <ChatLauncher />
     </>
   );
 }

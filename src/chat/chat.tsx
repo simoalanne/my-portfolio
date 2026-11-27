@@ -1,75 +1,90 @@
+import { Chat as ChatState, useChat } from "@ai-sdk/react";
 import { useState } from "react";
 
-import { client } from "@/api/client";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
+import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useMessages } from "@/i18n/use-messages";
 
-type Message = { role: "user" | "assistant"; content: string };
+// Module scope so the conversation survives closing and reopening the panel.
+const conversation = new ChatState({});
 
 export function Chat() {
   const t = useMessages();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const { messages, sendMessage, status, error } = useChat({ chat: conversation });
   const [input, setInput] = useState("");
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const busy = status === "submitted" || status === "streaming";
 
-  const send = async () => {
-    const history: Message[] = [...messages, { role: "user", content: input.trim() }];
-    setMessages([...history, { role: "assistant", content: "" }]);
+  const send = () => {
+    if (!input.trim() || busy) return;
+    void sendMessage({ text: input.trim() });
     setInput("");
-    setPending(true);
-    setFailed(false);
-    try {
-      const { body } = await client.chat({ body: { messages: history } });
-      let answer = "";
-      for await (const event of body) {
-        answer += event.data.text;
-        setMessages([...history, { role: "assistant", content: answer }]);
-      }
-    } catch {
-      setMessages(history);
-      setFailed(true);
-    } finally {
-      setPending(false);
-    }
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.chatTitle}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {messages.map((message, i) => (
-          <p
-            key={i}
-            className={
-              message.role === "user" ? "text-sm font-medium" : "text-sm whitespace-pre-wrap"
+    <div className="flex h-112 flex-col">
+      <Conversation>
+        <ConversationContent className="gap-4">
+          {messages.map((message) => (
+            <Message key={message.id} from={message.role}>
+              <MessageContent>
+                {message.parts.map((part, i) => {
+                  if (part.type === "reasoning") {
+                    return (
+                      <Reasoning key={i} isStreaming={part.state === "streaming"}>
+                        <ReasoningTrigger
+                          getThinkingMessage={(streaming) =>
+                            streaming ? <Shimmer>{t.thinking}</Shimmer> : <p>{t.reasoning}</p>
+                          }
+                        />
+                        <ReasoningContent>{part.text}</ReasoningContent>
+                      </Reasoning>
+                    );
+                  }
+                  if (part.type === "text") {
+                    return <MessageResponse key={i}>{part.text}</MessageResponse>;
+                  }
+                  return null;
+                })}
+              </MessageContent>
+            </Message>
+          ))}
+          {status === "submitted" && <Shimmer className="text-sm">{t.thinking}</Shimmer>}
+          {error && <p className="text-sm text-destructive">{t.chatUnavailable}</p>}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+      <form
+        className="flex items-end gap-2 border-t p-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send();
+        }}
+      >
+        <Textarea
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              send();
             }
-          >
-            {message.content}
-          </p>
-        ))}
-        {failed && <p className="text-sm text-destructive">{t.chatUnavailable}</p>}
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void send();
           }}
-        >
-          <Textarea
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            maxLength={2000}
-          />
-          <Button type="submit" disabled={pending || !input.trim()} className="self-end">
-            {t.send}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+          aria-label={t.chatTitle}
+          maxLength={2000}
+          className="min-h-10 resize-none"
+        />
+        <Button type="submit" disabled={busy || !input.trim()}>
+          {t.send}
+        </Button>
+      </form>
+    </div>
   );
 }

@@ -13,7 +13,9 @@
     "chatUnavailable": "The chat is unavailable right now.",
     "send": "Send",
     "toggleMode": "Toggle dark mode",
-    "resume": "Résumé"
+    "resume": "Résumé",
+    "thinking": "Thinking…",
+    "reasoning": "Reasoning"
   },
   "fi": {
     "profile": "Profiili",
@@ -29,6 +31,8 @@
     "chatUnavailable": "Chat ei ole juuri nyt käytettävissä.",
     "send": "Lähetä",
     "toggleMode": "Vaihda tumma tila",
-    "resume": "Ansioluettelo"
+    "resume": "Ansioluettelo",
+    "thinking": "Ajattelee…",
+    "reasoning": "Päättely"
   }
 }

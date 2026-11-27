@@ -21,7 +21,7 @@ TanStack Start and rest-rpc change fast. Before using an API you're unsure of, r
 ## Code
 
 - Reuse before building. Find the existing component or helper and extend it.
-- Organize by feature. A concept's code lives together, types included. `src/routes` and `src/components/ui` are the exceptions.
+- Organize by feature. A concept's code lives together, types included. `src/routes`, `src/components/ui` and `src/components/ai-elements` are the exceptions.
 - Keep feature logic out of route files.
 - Derive types (`$inferSelect`, `z.infer`, `InferClientResponse`, `ComponentProps`). Never restate them.
 - Validate at boundaries only. No fallbacks for states the types rule out.
@@ -30,16 +30,16 @@ TanStack Start and rest-rpc change fast. Before using an API you're unsure of, r
 
 ## API
 
-- rest-rpc is the only data path. Routes are registered in `src/api/router.ts` and served under `/api` by `src/routes/api/$.ts`. Don't use TanStack server functions for data.
+- Use the best tool for the job, and don't hand-roll what a library already solves. Data goes through rest-rpc routes, registered in `src/api/router.ts` and served under `/api` by `src/routes/api/$.ts`. A route may return a raw `Response` consumed by something other than the rest-rpc client: the chat streams AI SDK UI messages to `useChat`, and the résumé is a PDF download. Don't use TanStack server functions for data.
 - Pages use `queryUtils` from `src/api/client.ts`: `context.queryClient.ensureQueryData(...)` in loaders, `useSuspenseQuery(...)` in components. During SSR the client calls the app in-process.
 - No hand-written fetch wrappers or response types.
 - Routes are owner-only unless `.meta({ access: "public" })`. The owner is whoever sends `Authorization: Bearer $OWNER_TOKEN`.
-- Every route is also an MCP tool at `/mcp` and an operation in `/api/openapi.json`. Give each route an `.openAPI({ summary })`: it's the tool description.
+- Every route is an operation in `/api/openapi.json` and, unless `src/api/mcp.ts` leaves it out, an MCP tool at `/mcp`. Give each route an `.openAPI({ summary })`: it's the tool description.
 - Content changes go through the API, never through direct database writes.
 
 ## UI
 
-- Never hand-roll what shadcn has: `pnpm dlx shadcn add <name>`. Change a variant in `src/components/ui` rather than overriding styles at call sites.
+- Never hand-roll what shadcn has: `pnpm dlx shadcn add <name>`, including AI Elements (`@ai-elements/<name>`) for chat UI. Change a variant in `src/components/ui` rather than overriding styles at call sites.
 - Colors, radii and fonts come only from the tokens in `src/styles.css`. The default Tailwind palette is removed, so other color classes silently do nothing. No arbitrary values (`bg-[#…]`, `p-[13px]`).
 - No filler: no helper text, explanatory copy or decorative sections unless asked.
 

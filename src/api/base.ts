@@ -14,9 +14,15 @@ export function principalOf(authorization: string | null): Principal {
     : "visitor";
 }
 
+declare module "@rest-rpc/server" {
+  interface DefaultMeta {
+    access: "public" | "owner";
+    rateLimit?: { requests: number; windowSeconds: number };
+  }
+}
+
 // Routes are owner-only unless their meta says otherwise.
 export const base = route
-  .$meta<{ access: "public" | "owner" }>()
   .$context<{ principal: Principal }>()
   .error("UNAUTHORIZED", { status: 401 })
   .use(({ route, context, errors, next }) => {

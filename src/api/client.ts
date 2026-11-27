@@ -12,7 +12,7 @@ const send = createIsomorphicFn()
   })
   .client((request: Request) => fetch(request));
 
-export const client = createClient(getContract(), {
+const client = createClient(getContract(), {
   origin: createIsomorphicFn()
     .server(() => "http://localhost")
     .client(() => window.location.origin)(),
