@@ -1,9 +1,11 @@
-import { useParams } from "@tanstack/react-router";
+import { createContext, useContext } from "react";
 
-import { messages } from "./locale";
+import { messages, type Locale } from "./locale";
+
+export const LocaleContext = createContext<Locale>("en");
 
 export function useLocale() {
-  return useParams({ from: "/$locale" }).locale;
+  return useContext(LocaleContext);
 }
 
 export function useMessages() {

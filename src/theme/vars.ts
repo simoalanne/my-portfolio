@@ -52,8 +52,6 @@ type Color = z.infer<typeof color>;
 
 type Theme = Pick<typeof theme.$inferSelect, "light" | "dark" | "radius">;
 
-// Values are interpolated only through Number(), so even a row written around
-// the API can't break out of the declaration it sits in.
 const oklch = ({ l, c, h, alpha }: Color) =>
   `oklch(${Number(l)} ${Number(c)} ${Number(h)}${alpha == null ? "" : ` / ${Number(alpha)}`})`;
 
@@ -63,7 +61,6 @@ const declarations = (vars: ThemeVars) =>
     return value ? [`--${token}:${oklch(value)};`] : [];
   });
 
-// Each mode overrides only its own variables; anything unset falls back to styles.css.
 export function themeCss({ light, dark, radius }: Theme) {
   return [
     radius == null ? "" : `:root{--radius:${Number(radius)}rem;}`,

@@ -1,26 +1,22 @@
 # Portfolio
 
-Runs on Cloudflare Workers with D1. `pnpm dev` runs the Workers runtime locally.
-
 ```sh
 cp .env.example .env   # set OWNER_TOKEN, and AI_* for the chat
+docker compose up -d
 pnpm install
-pnpm db:migrate        # applies migrations/ to the local D1
-pnpm dev
+pnpm db:push           # applies src/db/schema.ts to DATABASE_URL
+pnpm dev               # Bun, restarts on change
 pnpm db:seed           # with the dev server running: resets the content to scripts/seed.ts
 ```
 
-After changing `src/db/schema.ts`, run `pnpm db:generate` and `pnpm db:migrate`.
+`pnpm start` runs the production server. It bundles the browser code and CSS on startup.
 
-Deploy:
+To update the production schema or content, point the same commands at it:
 
 ```sh
-pnpm db:migrate:remote
-pnpm release
-SEED_URL=https://simoalanne.com OWNER_TOKEN=<production token> pnpm db:seed   # first deploy only
+DATABASE_URL=<production url> pnpm db:push
+SEED_URL=https://simoalanne.com OWNER_TOKEN=<production token> pnpm db:seed
 ```
-
-Production secrets are set with `pnpm wrangler secret put OWNER_TOKEN`, and the same for `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY`.
 
 Edit content with an agent over MCP:
 

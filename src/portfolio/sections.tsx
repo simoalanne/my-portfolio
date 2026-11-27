@@ -1,9 +1,8 @@
+import type { Portfolio } from "@/api/content";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { dateRange } from "@/i18n/locale";
 import { useLocale, useMessages } from "@/i18n/use-messages";
-
-import type { Portfolio } from "./query";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -12,7 +12,6 @@ import { base } from "./base.ts";
 import { getPortfolio } from "./content.ts";
 import { TooManyRequests } from "./rate-limit.ts";
 
-// What useChat sends. Visitors can't add system messages, and the size cap bounds the cost of a request.
 const body = z.object({
   messages: z
     .array(z.looseObject({ role: z.enum(["user", "assistant"]) }))
@@ -23,7 +22,7 @@ const body = z.object({
 
 export const chat = base
   .post("/chat")
-  .meta({ access: "public", rateLimit: "chat" })
+  .meta({ access: "public", rateLimit: { requests: 10, windowSeconds: 60 } })
   .body(body)
   .error(TooManyRequests)
   .error("INVALID_MESSAGES", { status: 400 })
@@ -44,7 +43,6 @@ export const chat = base
       name: "chat",
       baseURL: AI_BASE_URL,
       apiKey: AI_API_KEY,
-      // OpenAI's current models reject max_tokens, the older name for the output limit.
       transformRequestBody: ({ max_tokens, ...body }) => ({
         ...body,
         max_completion_tokens: max_tokens,

@@ -1,10 +1,16 @@
 import * as z from "zod";
 
+import type { Db } from "../db/index.ts";
 import { theme } from "../db/schema.ts";
 import { themeVars } from "../theme/vars.ts";
 import { base } from "./base.ts";
 
 const columns = { light: theme.light, dark: theme.dark, radius: theme.radius };
+
+export async function getTheme(db: Db) {
+  const [row] = await db.select(columns).from(theme);
+  return row ?? { light: {}, dark: {}, radius: null };
+}
 
 export const themeRoutes = {
   get: base
@@ -14,10 +20,7 @@ export const themeRoutes = {
       summary:
         "Get the color and radius overrides on top of the default shadcn theme, per light and dark mode",
     })
-    .handler(async ({ context: { db } }) => {
-      const [row] = await db.select(columns).from(theme);
-      return row ?? { light: {}, dark: {}, radius: null };
-    }),
+    .handler(({ context: { db } }) => getTheme(db)),
   update: base
     .meta({ access: "owner" })
     .patch("/theme")

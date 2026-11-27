@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useMessages } from "@/i18n/use-messages";
 
-// Module scope so the conversation survives closing and reopening the panel.
 const conversation = new ChatState({});
 
 export function Chat() {

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 
 import { resumeDocument } from "./pdf";
 
@@ -12,6 +12,7 @@ it("renders a PDF from the portfolio", async () => {
         name: "Test Person",
         email: "test@example.com",
         phone: null,
+        website: "https://example.com",
         location: both("Tampere"),
         headline: both("Developer"),
         summary: both("Summary"),
@@ -37,7 +38,6 @@ it("renders a PDF from the portfolio", async () => {
       skills: [],
     },
     "fi",
-    "example.com",
   ).getBuffer();
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
 });

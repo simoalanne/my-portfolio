@@ -1,5 +1,5 @@
 import { routeError } from "@rest-rpc/server";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 
 import type { Db } from "../db/index.ts";
@@ -26,6 +26,7 @@ const profileBody = z.object({
   name: z.string().min(1),
   email: z.email(),
   phone: z.string().min(1).nullish(),
+  website: z.url().nullish(),
   location: localText.nullish(),
   headline: localText,
   summary: localText,
@@ -49,7 +50,7 @@ const projectBody = z.object({
   bullets,
   story: localText.nullish(),
   links,
-  onResume: z.boolean().optional().describe("Include on the PDF résumé"),
+  onResume: z.boolean().optional().describe("Include on the PDF resume"),
   position: z.number().int(),
 });
 
@@ -67,10 +68,15 @@ const skillGroupBody = z.object({
   items: bullets,
   position: z.number().int(),
 });
+export type Portfolio = Awaited<ReturnType<typeof getPortfolio>>;
+
 export async function getPortfolio(db: Db) {
   const [[me], experiences, projects, educations, skills] = await Promise.all([
     db.select().from(profile),
-    db.select().from(experience),
+    db
+      .select()
+      .from(experience)
+      .orderBy(desc(sql`${experience.roles}->0->>'start'`)),
     db.select().from(project).orderBy(asc(project.position)),
     db.select().from(education).orderBy(desc(education.end)),
     db.select().from(skillGroup).orderBy(asc(skillGroup.position)),
@@ -78,9 +84,7 @@ export async function getPortfolio(db: Db) {
   if (!me) throw new NotFound();
   return {
     profile: me,
-    experience: experiences.toSorted((a, b) =>
-      (b.roles[0]?.start ?? "").localeCompare(a.roles[0]?.start ?? ""),
-    ),
+    experience: experiences,
     projects,
     education: educations,
     skills,

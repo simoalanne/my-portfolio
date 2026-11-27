@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { dateRange, preferredLocale, requestLocale } from "./locale";
 
@@ -10,24 +10,19 @@ describe("preferredLocale", () => {
   });
 
   it("falls back to English", () => {
-    expect(preferredLocale(null)).toBe("en");
+    expect(preferredLocale(undefined)).toBe("en");
     expect(preferredLocale("de,sv")).toBe("en");
     expect(preferredLocale("fi;q=0")).toBe("en");
   });
 });
 
 describe("requestLocale", () => {
-  const request = (headers: Record<string, string>) =>
-    new Request("http://localhost/", { headers });
-
   it("prefers the chosen language over the browser's", () => {
-    expect(requestLocale(request({ cookie: "a=1; locale=fi", "accept-language": "en" }))).toBe(
-      "fi",
-    );
+    expect(requestLocale("a=1; locale=fi", "en")).toBe("fi");
   });
 
   it("ignores an unsupported cookie value", () => {
-    expect(requestLocale(request({ cookie: "locale=sv", "accept-language": "fi" }))).toBe("fi");
+    expect(requestLocale("locale=sv", "fi")).toBe("fi");
   });
 });
 

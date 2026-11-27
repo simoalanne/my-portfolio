@@ -9,6 +9,7 @@ const profile = {
   name: "Simo Alanne",
   email: "simo.alanne@gmail.com",
   phone: "+358 45 274 9199",
+  website: "https://simoalanne.com",
   headline: { en: "Full-stack developer", fi: "Full-stack-kehittäjä" },
   summary: {
     en: "Full-stack developer who builds practical software for real problems, with a strong interest in backend architecture and system design. I use AI agents to deliver fast, but the design decisions stay mine: interfaces that say exactly what they do, docs that match the code, and systems that stay maintainable as they grow.",
@@ -190,10 +191,8 @@ const skills = [
   },
 ];
 
-// Resets the content through the API, so the same command seeds local and production.
 const client = createClient(router, {
   origin: process.env.SEED_URL ?? "http://localhost:3000",
-  mountPath: "/api",
   globalHeaders: { authorization: `Bearer ${process.env.OWNER_TOKEN}` },
 });
 

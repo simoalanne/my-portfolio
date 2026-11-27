@@ -1,30 +1,25 @@
-import * as z from "zod";
-
 import json from "./messages.json" with { type: "json" };
 
 export type Locale = keyof typeof json;
 
-// Fails typecheck if a locale is missing a key that en has.
 export const messages: Record<Locale, typeof json.en> = json;
 
-export const locale = z.enum(Object.keys(json) as Locale[]);
+export const locales = Object.keys(json) as Locale[];
 
-export const localized = <T extends z.ZodType>(value: T) =>
-  z.object(Object.fromEntries(locale.options.map((l) => [l, value])) as Record<Locale, T>);
+export const isLocale = (value: unknown): value is Locale =>
+  locales.some((locale) => locale === value);
 
-// Set when a visitor picks a language, so it wins over the browser's preference.
 export const localeCookie = "locale";
 
-export function requestLocale(request: Request): Locale {
-  const cookie = request.headers
-    .get("cookie")
-    ?.match(new RegExp(`(?:^|;\\s*)${localeCookie}=([^;]+)`))?.[1];
-  const chosen = locale.safeParse(cookie);
-  return chosen.success ? chosen.data : preferredLocale(request.headers.get("accept-language"));
+export function requestLocale(
+  cookie: string | undefined,
+  acceptLanguage: string | undefined,
+): Locale {
+  const chosen = cookie?.match(new RegExp(`(?:^|;\\s*)${localeCookie}=([^;]+)`))?.[1];
+  return isLocale(chosen) ? chosen : preferredLocale(acceptLanguage);
 }
 
-// The first supported language in the visitor's Accept-Language order, else English.
-export function preferredLocale(acceptLanguage: string | null): Locale {
+export function preferredLocale(acceptLanguage: string | undefined): Locale {
   const ranked = (acceptLanguage ?? "")
     .split(",")
     .map((part) => {
@@ -35,8 +30,7 @@ export function preferredLocale(acceptLanguage: string | null): Locale {
     .filter(({ q }) => q > 0)
     .sort((a, b) => b.q - a.q);
   for (const { language } of ranked) {
-    const match = locale.safeParse(language);
-    if (match.success) return match.data;
+    if (isLocale(language)) return language;
   }
   return "en";
 }
@@ -48,7 +42,6 @@ const month = (yearMonth: string, locale: Locale) =>
     timeZone: "UTC",
   });
 
-// "Jan 2024 – Present", or "Expected Nov 2026" for an end alone that is still ahead.
 export function dateRange(
   locale: Locale,
   start: string | null,

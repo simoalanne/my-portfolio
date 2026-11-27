@@ -1,4 +1,4 @@
-import { type DefaultMeta, interceptor, routeError } from "@rest-rpc/server";
+import { interceptor, routeError } from "@rest-rpc/server";
 import * as z from "zod";
 
 export const TooManyRequests = routeError("TOO_MANY_REQUESTS", {
@@ -6,20 +6,29 @@ export const TooManyRequests = routeError("TOO_MANY_REQUESTS", {
   headers: z.object({ "retry-after": z.string() }),
 });
 
-// Behind Cloudflare, cf-connecting-ip is the visitor. x-forwarded-for is only
-// trustworthy behind a proxy that sets it.
-const clientOf = (request: Request) =>
-  request.headers.get("cf-connecting-ip") ??
-  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-  "unknown";
+const windows = new Map<string, { count: number; resetAt: number }>();
 
-// Limits the routes whose meta names a limiter, per client and route. The
-// limits themselves are the bindings' settings in wrangler.jsonc.
-export const rateLimit = (limiters: Record<NonNullable<DefaultMeta["rateLimit"]>, RateLimit>) =>
-  interceptor(async ({ request, route, next }) => {
-    const name = route?.meta?.rateLimit;
-    if (!route || !name) return next();
-    const { success } = await limiters[name].limit({ key: `${route.path} ${clientOf(request)}` });
-    if (!success) throw new TooManyRequests({ headers: { "retry-after": "60" } });
+const clientOf = (request: Request) =>
+  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+
+export const rateLimit = interceptor(({ request, route, next }) => {
+  const limit = route?.meta?.rateLimit;
+  if (!route || !limit) return next();
+
+  const now = Date.now();
+  if (windows.size > 10_000) {
+    for (const [key, window] of windows) if (window.resetAt <= now) windows.delete(key);
+  }
+  const key = `${route.path} ${clientOf(request)}`;
+  const window = windows.get(key);
+  if (!window || window.resetAt <= now) {
+    windows.set(key, { count: 1, resetAt: now + limit.windowSeconds * 1000 });
     return next();
-  });
+  }
+  if (window.count >= limit.requests) {
+    const retryAfter = Math.ceil((window.resetAt - now) / 1000);
+    throw new TooManyRequests({ headers: { "retry-after": String(retryAfter) } });
+  }
+  window.count += 1;
+  return next();
+});
