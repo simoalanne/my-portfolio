@@ -7,7 +7,7 @@ Simo Alanne's portfolio: content in Postgres, served by one rest-rpc route tree 
 A practical, minimal portfolio: a landing page, a PDF résumé and a visitor chat, all generated from data in Postgres.
 
 - Load time and Lighthouse scores beat visual flourish.
-- No content is hard-coded. Nothing depends on a third-party service except the configurable chat model.
+- No content is hard-coded. The content and logic live in this app; hosting, database, model and mail are swappable infrastructure behind config.
 - New features complete the portfolio (a project page, an image, a contact form) and reuse the existing look. They don't redesign it.
 
 TanStack Start, rest-rpc, TanStack Query, React, Tailwind + shadcn (Base UI), Drizzle + Postgres, Vitest, pnpm.
