@@ -1,6 +1,7 @@
-import { createClient } from "@rest-rpc/server";
+import { createApp, createClient } from "@rest-rpc/server";
 
 import { router } from "../src/api/router.ts";
+import { db } from "../src/db/index.ts";
 
 const same = (text: string) => ({ en: text, fi: text });
 const sameList = (items: string[]) => ({ en: items, fi: items });
@@ -191,10 +192,8 @@ const skills = [
   },
 ];
 
-const client = createClient(router, {
-  origin: process.env.SEED_URL ?? "http://localhost:3000",
-  globalHeaders: { authorization: `Bearer ${process.env.OWNER_TOKEN}` },
-});
+const app = createApp(router, { context: () => ({ principal: "owner" as const, db }) });
+const client = createClient(router, { origin: "http://seed", fetch: app.fetch });
 
 await client.profile.set({ body: profile });
 const { body: current } = await client.portfolio();
@@ -208,3 +207,5 @@ for (const body of experience) await client.experience.create({ body });
 for (const body of projects) await client.projects.create({ body });
 await client.education.create({ body: education });
 for (const body of skills) await client.skills.create({ body });
+
+await db.$client.end();

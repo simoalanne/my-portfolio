@@ -5,5 +5,5 @@
     "stylesheet": "./src/styles.css",
     "functions": ["cn", "cva"]
   },
-  "ignorePatterns": ["pnpm-lock.yaml"]
+  "ignorePatterns": ["bun.lock"]
 }

@@ -12,7 +12,10 @@ import { themeCss } from "@/theme/vars";
 import type { Assets } from "./assets";
 import { Page } from "./page";
 
-const cacheForever = { "cache-control": "public, max-age=31536000, immutable" };
+const cacheForever = {
+  "cache-control": "public, max-age=31536000, immutable",
+  "cdn-cache-control": "max-age=31536000",
+};
 
 export function pageRoutes(assets: Assets) {
   const page = root.meta({ access: "public" });
@@ -65,9 +68,11 @@ export function pageRoutes(assets: Assets) {
         }),
     ),
     assets: Object.fromEntries(
-      [...assets.files].map(([path, file]) => [
+      assets.paths.map((path) => [
         path,
-        route.get(path).static(new Response(file, { headers: cacheForever })),
+        route
+          .get(path)
+          .handler(() => new Response(Bun.file(`public${path}`), { headers: cacheForever })),
       ]),
     ),
   };

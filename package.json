@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch src/server.ts",
+    "build": "NODE_ENV=production bun scripts/build.ts",
     "start": "NODE_ENV=production bun src/server.ts",
     "typecheck": "tsc",
-    "check": "oxfmt --check && oxlint && pnpm typecheck && knip && bun test",
+    "check": "oxfmt --check && oxlint && bun run typecheck && knip && bun test",
     "fix": "oxfmt && oxlint --fix",
     "test": "bun test",
     "eval:chat": "EVAL_URL=${EVAL_URL:-http://localhost:3000} bun test src/api/chat.eval.test.ts",
@@ -55,5 +56,10 @@
     "oxlint-tsgolint": "^7.0.2008",
     "typescript": "7.0.2"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "bun",
+    "esbuild",
+    "lefthook"
+  ]
 }

@@ -1,8 +1,0 @@
-allowBuilds:
-  bun: true
-  esbuild: true
-  lefthook: true
-  sharp: false
-  unrs-resolver: false
-minimumReleaseAgeExclude:
-  - "@rest-rpc/server@0.8.1"

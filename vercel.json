@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "bunVersion": "1.4.x",
+  "buildCommand": "bun run build",
+  "regions": ["fra1"],
+  "functions": {
+    "src/server.ts": {
+      "includeFiles": "{public/**,node_modules/{pdfkit,fontkit,linebreak,unicode-properties,unicode-trie,restructure,dfa,brotli,fflate,png-js,base64-js,@noble/ciphers,@noble/hashes}/**}"
+    }
+  }
+}

@@ -9,7 +9,7 @@ import { db } from "./db/index.ts";
 import { buildAssets } from "./page/assets.ts";
 import { pageRoutes } from "./page/routes.tsx";
 
-export default createApp(
+const app = createApp(
   { ...router, page: pageRoutes(await buildAssets()), mcp: mcpRoute, openapi: openApiRoute },
   {
     interceptors: [
@@ -25,3 +25,5 @@ export default createApp(
     }),
   },
 );
+
+Bun.serve(app);
