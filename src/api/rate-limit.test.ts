@@ -20,7 +20,7 @@ const clientFrom = (ip: string) =>
   createClient(router, {
     origin: "http://localhost",
     fetch: app.fetch,
-    globalHeaders: { "x-forwarded-for": ip },
+    headers: { "x-forwarded-for": ip },
   });
 
 it("limits each client separately", async () => {
