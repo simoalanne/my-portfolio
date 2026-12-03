@@ -23,7 +23,7 @@ declare module "@rest-rpc/server" {
   }
 }
 
-export const root = route
+export const base = route
   .$context<{ principal: Principal; db: Db; origin: string }>()
   .error("UNAUTHORIZED", { status: 401 })
   .use(({ route, context, errors, next }) => {
@@ -31,6 +31,5 @@ export const root = route
       throw errors.UNAUTHORIZED();
     }
     return next();
-  });
-
-export const base = root.prefix("/api");
+  })
+  .prefix("/api");

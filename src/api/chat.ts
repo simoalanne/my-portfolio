@@ -1,4 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { raw } from "@rest-rpc/server";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -27,6 +28,7 @@ export const chat = base
   .error(TooManyRequests)
   .error("INVALID_MESSAGES", { status: 400 })
   .error("CHAT_UNAVAILABLE", { status: 503 })
+  .response(raw({ description: "Streams AI SDK UI messages" }))
   .openAPI({
     summary:
       "Ask about the portfolio. Takes and streams AI SDK UI messages, including reasoning when the model returns it.",

@@ -15,23 +15,34 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-async function pdfResponse(content: ResumeContent, query: { locale: z.infer<typeof locale> }) {
-  const pdf = await resumeDocument(content, query.locale).getBuffer();
+const pdfHeaders = z.object({
+  "content-type": z.literal("application/pdf"),
+  "content-disposition": z.string(),
+});
+
+async function pdf(content: ResumeContent, query: { locale: z.infer<typeof locale> }) {
+  const bytes = await resumeDocument(content, query.locale).getBuffer();
   const filename = `${slugify(content.profile.name)}-${messages[query.locale].resume}.pdf`;
-  return new Response(new Uint8Array(pdf), {
-    headers: {
-      "content-type": "application/pdf",
-      "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
+  return [
+    new File([new Uint8Array(bytes)], filename, { type: "application/pdf" }),
+    {
+      headers: {
+        "content-type": "application/pdf",
+        "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      },
     },
-  });
+  ] as const;
 }
 
 export const resume = base
   .get("/resume.pdf")
   .meta({ access: "public" })
   .query(z.object({ locale }))
+  .response(z.file(), { headers: pdfHeaders })
   .openAPI({ summary: "Download the resume as a PDF" })
-  .handler(async ({ query, context }) => pdfResponse(await getPortfolio(context.db), query));
+  .handler(async ({ query, context, respond }) =>
+    respond(...(await pdf(await getPortfolio(context.db), query))),
+  );
 
 const id = z.object({ id: z.uuid() });
 
@@ -50,11 +61,12 @@ export const tailoredResume = base
   .params(id)
   .query(z.object({ locale }))
   .error(NotFound)
+  .response(z.file(), { headers: pdfHeaders })
   .openAPI({ summary: "Download a tailored resume as a PDF" })
-  .handler(async ({ params, query, context }) => {
+  .handler(async ({ params, query, context, respond }) => {
     const content = await getVariant(context.db, params.id);
     if (!content) throw new NotFound();
-    return pdfResponse(content, query);
+    return respond(...(await pdf(content, query)));
   });
 
 const summary = {
