@@ -10,7 +10,7 @@
     "check": "oxfmt --check && oxlint && bun run typecheck && knip && bun test",
     "fix": "oxfmt && oxlint --fix",
     "test": "bun test",
-    "eval:chat": "EVAL_URL=${EVAL_URL:-http://localhost:3000} bun test src/api/chat.eval.test.ts",
+    "eval:chat": "docker compose --profile test up -d --wait db-test && DATABASE_URL=postgres://postgres:postgres@localhost:5434/portfolio sh -c 'drizzle-kit push --force && EVAL=1 bun test src/api/chat.eval.test.ts'",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "bun scripts/seed.ts"

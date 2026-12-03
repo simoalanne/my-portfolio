@@ -1,12 +1,26 @@
-import { describe, expect, it } from "bun:test";
+import { beforeAll, describe, expect, it } from "bun:test";
 
+import { createApp } from "@rest-rpc/server";
 import { DefaultChatTransport, readUIMessageStream } from "ai";
+
+import { seedSample } from "../../scripts/sample.ts";
+import { db } from "../db/index.ts";
+import { router } from "./router.ts";
 
 const timeout = 300_000;
 
-describe.skipIf(!process.env.EVAL_URL)("chat", () => {
+describe.skipIf(!process.env.EVAL)("chat", () => {
+  const app = createApp(router, {
+    context: () => ({ principal: "visitor" as const, db, origin: "http://eval" }),
+  });
+
+  beforeAll(() => seedSample(db));
+
   async function ask(question: string) {
-    const transport = new DefaultChatTransport({ api: `${process.env.EVAL_URL}/api/chat` });
+    const transport = new DefaultChatTransport({
+      api: "http://eval/api/chat",
+      fetch: ((input, init) => app.fetch(new Request(input, init))) as typeof fetch,
+    });
     const stream = await transport.sendMessages({
       chatId: "eval",
       trigger: "submit-message",
@@ -26,7 +40,7 @@ describe.skipIf(!process.env.EVAL_URL)("chat", () => {
   it(
     "answers from the portfolio",
     async () => {
-      expect(await ask("Where did Simo work as a backend developer?")).toMatch(/agronomy/i);
+      expect(await ask("Where did Alex work as a backend developer?")).toMatch(/northwind/i);
     },
     timeout,
   );
