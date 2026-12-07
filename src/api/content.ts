@@ -1,4 +1,4 @@
-import { routeError } from "@rest-rpc/server";
+import { routeError } from "@better-rest/server";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 

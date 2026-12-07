@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 
-import { route } from "@rest-rpc/server";
+import { route } from "@better-rest/server";
 
 import type { Db } from "../db/index.ts";
 
@@ -16,7 +16,7 @@ export function principalOf(authorization: string | null): Principal {
     : "visitor";
 }
 
-declare module "@rest-rpc/server" {
+declare module "@better-rest/server" {
   interface DefaultMeta {
     access: "public" | "owner";
     rateLimit?: { requests: number; windowSeconds: number };

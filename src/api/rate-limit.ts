@@ -1,4 +1,4 @@
-import { interceptor, routeError } from "@rest-rpc/server";
+import { interceptor, routeError } from "@better-rest/server";
 import * as z from "zod";
 
 export const TooManyRequests = routeError("TOO_MANY_REQUESTS", {

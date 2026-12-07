@@ -1,4 +1,4 @@
-import { createApp, createClient } from "@rest-rpc/server";
+import { createApp, createClient } from "@better-rest/server";
 
 import { router } from "../src/api/router.ts";
 import type { Db } from "../src/db/index.ts";

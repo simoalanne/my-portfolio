@@ -1,6 +1,5 @@
+import { createToolsFromRoutes } from "@better-rest/server";
 import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
-import { createToolsFromRoutes } from "@rest-rpc/server";
-import * as z from "zod";
 
 import { db } from "../db/index.ts";
 import { principalOf } from "./base.ts";
@@ -8,9 +7,7 @@ import { router } from "./router.ts";
 
 const { resume: _pdf, tailoredResume: _tailoredPdf, chat: _chat, ...toolRoutes } = router;
 
-const tools = createToolsFromRoutes(toolRoutes, {
-  schemaConverter: (schema, io) => z.toJSONSchema(schema as z.ZodType, { io }),
-});
+const tools = createToolsFromRoutes(toolRoutes, {});
 
 export const mcp = createMcpHandler(({ requestInfo }) => {
   const principal = principalOf(requestInfo?.headers.get("authorization") ?? null);

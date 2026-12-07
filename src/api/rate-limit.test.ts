@@ -1,6 +1,6 @@
 import { expect, it } from "bun:test";
 
-import { createApp, createClient } from "@rest-rpc/server";
+import { createApp, createClient } from "@better-rest/server";
 
 import { base } from "./base";
 import { rateLimit, TooManyRequests } from "./rate-limit";

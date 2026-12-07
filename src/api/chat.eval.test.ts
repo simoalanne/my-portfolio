@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 
-import { createApp } from "@rest-rpc/server";
+import { createApp } from "@better-rest/server";
 import { DefaultChatTransport, readUIMessageStream } from "ai";
 
 import { seedSample } from "../../scripts/sample.ts";

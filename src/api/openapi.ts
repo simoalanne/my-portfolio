@@ -1,9 +1,7 @@
-import { createOpenApiDocument } from "@rest-rpc/server";
-import * as z from "zod";
+import { createOpenApiDocument } from "@better-rest/server";
 
 import { router } from "./router.ts";
 
 export const openApiDocument = createOpenApiDocument(router, {
   info: { title: "Portfolio API", version: "1.0.0" },
-  schemaConverter: (schema, io) => z.toJSONSchema(schema as z.ZodType, { io }),
 });

@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { raw } from "@rest-rpc/server";
+import { raw } from "@better-rest/server";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
