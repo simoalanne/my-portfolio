@@ -60,16 +60,6 @@ export function resumeDocument(
     heading(t.profile),
     { text: profile.summary[locale], margin: [0, 6, 0, 0] },
 
-    heading(t.education),
-    ...education.map((item): Content => ({
-      stack: [
-        line({ text: item.institution[locale], bold: true }, item.location?.[locale]),
-        line({ text: item.degree[locale], italics: true }, dateRange(locale, item.start, item.end)),
-        ...item.details[locale].map((detail): Content => ({ text: detail })),
-      ],
-      margin: [0, 6, 0, 0],
-    })),
-
     heading(t.experience),
     ...experience.map((item): Content => ({
       stack: [
@@ -101,6 +91,16 @@ export function resumeDocument(
   }
 
   content.push(
+    heading(t.education),
+    ...education.map((item): Content => ({
+      stack: [
+        line({ text: item.institution[locale], bold: true }, item.location?.[locale]),
+        line({ text: item.degree[locale], italics: true }, dateRange(locale, item.start, item.end)),
+        ...item.details[locale].map((detail): Content => ({ text: detail })),
+      ],
+      margin: [0, 6, 0, 0],
+    })),
+
     heading(t.skills),
     ...skills.map((group): Content => ({
       text: [{ text: `${group.label[locale]}: `, bold: true }, group.items[locale].join(", ")],
