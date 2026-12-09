@@ -55,6 +55,7 @@ export function resumeDocument(
 
   const content: Content[] = [
     { text: profile.name, fontSize: 18, bold: true, alignment: "center" },
+    { text: profile.headline[locale], fontSize: 12, alignment: "center", margin: [0, 2, 0, 0] },
     { text: contact, alignment: "center", margin: [0, 2, 0, 0] },
 
     heading(t.profile),
