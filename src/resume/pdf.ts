@@ -98,6 +98,21 @@ export function resumeDocument(
         line({ text: item.institution[locale], bold: true }, item.location?.[locale]),
         line({ text: item.degree[locale], italics: true }, dateRange(locale, item.start, item.end)),
         ...item.details[locale].map((detail): Content => ({ text: detail })),
+        ...(item.thesis
+          ? [
+              line(
+                {
+                  text: [
+                    `${t.thesis}: `,
+                    item.thesis.url
+                      ? { text: item.thesis.title[locale], link: item.thesis.url }
+                      : item.thesis.title[locale],
+                  ],
+                },
+                item.thesis.url ? { text: bare(item.thesis.url), link: item.thesis.url } : "",
+              ),
+            ]
+          : []),
       ],
       margin: [0, 6, 0, 0],
     })),

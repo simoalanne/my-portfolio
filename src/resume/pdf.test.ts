@@ -32,7 +32,17 @@ it("renders a PDF from the portfolio", async () => {
         },
       ],
       projects: [],
-      education: [],
+      education: [
+        {
+          institution: both("Yliopisto"),
+          location: null,
+          degree: both("Tutkinto"),
+          start: null,
+          end: "2022-05",
+          details: { en: [], fi: [] },
+          thesis: { title: both("Opinnäytetyö"), url: "https://example.com/thesis" },
+        },
+      ],
       skills: [],
     },
     "fi",

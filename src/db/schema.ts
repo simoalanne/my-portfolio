@@ -24,6 +24,8 @@ export const bullets = localized(z.array(z.string().min(1)));
 export const link = z.object({ label: localText, url: z.url() });
 export const links = z.array(link);
 
+export const thesis = z.object({ title: localText, url: z.url().nullish() });
+
 export const role = z.object({
   title: localText,
   start: yearMonth,
@@ -81,6 +83,7 @@ export const education = snakeCase.table("education", {
   start: text(),
   end: text().notNull(),
   details: jsonb().$type<Bullets>().notNull(),
+  thesis: jsonb().$type<z.infer<typeof thesis>>(),
 });
 
 export const skillGroup = snakeCase.table("skill_group", {

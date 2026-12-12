@@ -13,6 +13,7 @@ import {
   project,
   roles,
   skillGroup,
+  thesis,
   yearMonth,
 } from "../db/schema.ts";
 import { base } from "./base.ts";
@@ -60,7 +61,8 @@ const educationBody = z.object({
   degree: localText,
   start: yearMonth.nullish(),
   end: yearMonth.describe("Graduation; a future month shows as expected"),
-  details: bullets.describe("GPA, thesis, honors: one line each"),
+  details: bullets.describe("GPA, honors: one line each"),
+  thesis: thesis.nullish(),
 });
 
 const skillGroupBody = z.object({

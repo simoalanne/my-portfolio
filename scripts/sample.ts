@@ -76,6 +76,13 @@ const education = {
   },
   end: "2022-05",
   details: { en: [], fi: [] },
+  thesis: {
+    title: {
+      en: "Offline-first sync for field service apps",
+      fi: "Offline-first-synkronointi kenttähuollon sovelluksiin",
+    },
+    url: "https://example.com/thesis",
+  },
 };
 
 const skills = [

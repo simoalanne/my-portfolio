@@ -54,6 +54,11 @@ export function portfolioMarkdown(
       [
         `${item.degree[locale]} · ${dateRange(locale, item.start, item.end)}`,
         ...list(item.details[locale]),
+        ...(item.thesis
+          ? [
+              `- ${t.thesis}: ${item.thesis.url ? `[${item.thesis.title[locale]}](${item.thesis.url})` : item.thesis.title[locale]}`,
+            ]
+          : []),
       ].join("\n"),
     ]),
 

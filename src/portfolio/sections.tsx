@@ -117,6 +117,18 @@ export function Education({ items }: { items: Portfolio["education"] }) {
               {detail}
             </p>
           ))}
+          {item.thesis && (
+            <p className="text-muted-foreground">
+              {t.thesis}:{" "}
+              {item.thesis.url ? (
+                <a href={item.thesis.url} className="underline underline-offset-4">
+                  {item.thesis.title[locale]}
+                </a>
+              ) : (
+                item.thesis.title[locale]
+              )}
+            </p>
+          )}
         </div>
       ))}
     </Section>
