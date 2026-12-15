@@ -42,18 +42,23 @@ const month = (yearMonth: string, locale: Locale) =>
     timeZone: "UTC",
   });
 
+export const numericMonth = (yearMonth: string) => yearMonth.split("-").reverse().join("/");
+
 export function dateRange(
   locale: Locale,
   start: string | null | undefined,
   end: string | null | undefined,
-  today = new Date().toISOString().slice(0, 7),
+  {
+    today = new Date().toISOString().slice(0, 7),
+    format = month,
+  }: { today?: string; format?: typeof month } = {},
 ) {
   const t = messages[locale];
   if (!start)
     return end && end > today
-      ? `${t.expected} ${month(end, locale)}`
+      ? `${t.expected} ${format(end, locale)}`
       : end
-        ? month(end, locale)
+        ? format(end, locale)
         : "";
-  return `${month(start, locale)} – ${end ? month(end, locale) : t.present}`;
+  return `${format(start, locale)} – ${end ? format(end, locale) : t.present}`;
 }

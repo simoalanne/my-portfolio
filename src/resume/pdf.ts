@@ -2,7 +2,7 @@ import pdfmake from "pdfmake";
 import type { Content } from "pdfmake/interfaces";
 
 import type { ResumeContent } from "../api/content.ts";
-import { dateRange, messages, type Locale } from "../i18n/locale.ts";
+import { dateRange, messages, numericMonth, type Locale } from "../i18n/locale.ts";
 
 pdfmake.setFonts({
   Times: {
@@ -15,27 +15,42 @@ pdfmake.setFonts({
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-const line = (left: Content, right: string | { text: string; link: string } = ""): Content => ({
-  columns: [left, { text: [right], alignment: "right", width: "auto" }],
-  columnGap: 12,
+const resumeDates = (
+  locale: Locale,
+  start: string | null | undefined,
+  end: string | null | undefined,
+) => dateRange(locale, start, end, locale === "fi" ? { format: numericMonth } : {});
+
+const line = (...parts: (Content | undefined)[]): Content => ({
+  text: parts
+    .filter((part) => part !== undefined)
+    .flatMap((part, i) => (i === 0 ? [part] : [" | ", part])),
+  headlineLevel: 2,
 });
 
+const urlText = (url: string): Content => ({ text: bare(url), link: url });
+
 const heading = (text: string): Content => [
-  { text: text.toUpperCase(), bold: true, margin: [0, 12, 0, 2] },
+  { text: text.toUpperCase(), bold: true, margin: [0, 12, 0, 2], headlineLevel: 1 },
   { canvas: [{ type: "line", x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.5 }] },
 ];
 
-const bullets = (items: string[]): Content => ({ ul: items, margin: [0, 2, 0, 0] });
+const bullets = (items: string[]): Content => ({
+  stack: items.map((item) => ({ text: `• ${item}`, leadingIndent: -4 })),
+  margin: [4, 2, 0, 0],
+});
 
 function projectLines(item: ResumeContent["projects"][number], locale: Locale): Content[] {
-  const dates = item.start ? dateRange(locale, item.start, item.end) : "";
-  const link = item.url ? { text: bare(item.url), link: item.url } : "";
-  const second = item.role || (dates && link);
+  const name: Content = { text: item.name, bold: true };
+  const role = item.role ? { text: item.role[locale], italics: true } : undefined;
+  const link = item.url ? urlText(item.url) : undefined;
   return [
-    line({ text: item.name, bold: true }, dates || link),
-    ...(second
-      ? [line({ text: item.role?.[locale] ?? "", italics: true }, dates ? link : "")]
-      : []),
+    ...(item.start
+      ? [
+          line(name, resumeDates(locale, item.start, item.end)),
+          ...(role || link ? [line(role, link)] : []),
+        ]
+      : [line(name, link), ...(role ? [line(role)] : [])]),
     bullets(item.bullets[locale]),
   ];
 }
@@ -69,7 +84,7 @@ export function resumeDocument(
           stack: [
             line(
               { text: role.title[locale], italics: true },
-              dateRange(locale, role.start, role.end),
+              resumeDates(locale, role.start, role.end),
             ),
             bullets(role.bullets[locale]),
           ],
@@ -96,21 +111,15 @@ export function resumeDocument(
     ...education.map((item): Content => ({
       stack: [
         line({ text: item.institution[locale], bold: true }, item.location?.[locale]),
-        line({ text: item.degree[locale], italics: true }, dateRange(locale, item.start, item.end)),
+        line(
+          { text: item.degree[locale], italics: true },
+          resumeDates(locale, item.start, item.end),
+        ),
         ...item.details[locale].map((detail): Content => ({ text: detail })),
         ...(item.thesis
           ? [
-              line(
-                {
-                  text: [
-                    `${t.thesis}: `,
-                    item.thesis.url
-                      ? { text: item.thesis.title[locale], link: item.thesis.url }
-                      : item.thesis.title[locale],
-                  ],
-                },
-                item.thesis.url ? { text: bare(item.thesis.url), link: item.thesis.url } : "",
-              ),
+              { text: `${t.thesis}: ${item.thesis.title[locale]}` },
+              ...(item.thesis.url ? [urlText(item.thesis.url)] : []),
             ]
           : []),
       ],
@@ -129,6 +138,11 @@ export function resumeDocument(
     pageMargins: 40,
     info: { title: `${profile.name} – ${t.resume}`, author: profile.name },
     defaultStyle: { font: "Times", fontSize: 10.5, lineHeight: 1.1 },
+    language: locale,
+    pageBreakBefore: (node, nodes) =>
+      node.headlineLevel !== undefined &&
+      nodes.getFollowingNodesOnPage().every((next) => !next.text || next.headlineLevel) &&
+      nodes.getNodesOnNextPage().length > 0,
     content,
   });
 }

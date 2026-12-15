@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { dateRange, preferredLocale, requestLocale } from "./locale";
+import { dateRange, numericMonth, preferredLocale, requestLocale } from "./locale";
 
 describe("preferredLocale", () => {
   it("picks the first supported language by quality", () => {
@@ -31,8 +31,14 @@ describe("dateRange", () => {
     expect(dateRange("en", "2024-03", null)).toBe("Mar 2024 – Present");
   });
 
+  it("can show months as numbers", () => {
+    expect(dateRange("fi", "2024-03", "2025-11", { format: numericMonth })).toBe(
+      "03/2024 – 11/2025",
+    );
+  });
+
   it("marks an end alone as expected until it has passed", () => {
-    expect(dateRange("en", null, "2026-11", "2026-10")).toBe("Expected Nov 2026");
-    expect(dateRange("en", null, "2026-11", "2026-11")).toBe("Nov 2026");
+    expect(dateRange("en", null, "2026-11", { today: "2026-10" })).toBe("Expected Nov 2026");
+    expect(dateRange("en", null, "2026-11", { today: "2026-11" })).toBe("Nov 2026");
   });
 });
