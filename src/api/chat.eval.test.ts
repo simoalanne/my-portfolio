@@ -11,7 +11,12 @@ const timeout = 300_000;
 
 describe.skipIf(!process.env.EVAL)("chat", () => {
   const app = createApp(router, {
-    context: () => ({ principal: "visitor" as const, db, origin: "http://eval" }),
+    context: (request) => ({
+      principal: "visitor" as const,
+      db,
+      origin: "http://eval",
+      signal: request.signal,
+    }),
   });
 
   beforeAll(() => seedSample(db));

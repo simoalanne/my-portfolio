@@ -33,7 +33,7 @@ export const chat = base
     summary:
       "Ask about the portfolio. Takes and streams AI SDK UI messages, including reasoning when the model returns it.",
   })
-  .handler(async ({ body, signal, errors, context }) => {
+  .handler(async ({ body, errors, context }) => {
     const { AI_BASE_URL, AI_MODEL, AI_API_KEY } = process.env;
     if (!AI_BASE_URL || !AI_MODEL) throw errors.CHAT_UNAVAILABLE();
     const validated = await safeValidateUIMessages({ messages: body.messages });
@@ -61,7 +61,7 @@ export const chat = base
       ].join("\n\n"),
       messages: await convertToModelMessages(validated.data),
       maxOutputTokens: 16_384,
-      abortSignal: signal,
+      abortSignal: context.signal,
     });
     return createUIMessageStreamResponse({
       stream: toUIMessageStream({ stream: result.stream }),

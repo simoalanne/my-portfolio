@@ -24,7 +24,7 @@ declare module "@better-rest/server" {
 }
 
 export const base = route
-  .$context<{ principal: Principal; db: Db; origin: string }>()
+  .$context<{ principal: Principal; db: Db; origin: string; signal: AbortSignal }>()
   .error("UNAUTHORIZED", { status: 401 })
   .use(({ route, context, errors, next }) => {
     if (route.meta?.access !== "public" && context.principal !== "owner") {

@@ -20,6 +20,7 @@ const app = createApp(router, {
     principal: principalOf(request.headers.get("authorization")),
     db,
     origin: new URL(request.url).origin,
+    signal: request.signal,
   }),
 });
 

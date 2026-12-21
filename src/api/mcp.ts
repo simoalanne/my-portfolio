@@ -23,7 +23,7 @@ export const mcp = createMcpHandler(({ requestInfo }) => {
         ...(outputSchema && { outputSchema: fromJsonSchema(outputSchema) }),
       },
       (args, { mcpReq }) =>
-        call(args, { context: { principal, db, origin }, signal: mcpReq.signal }),
+        call(args, { context: { principal, db, origin, signal: mcpReq.signal } }),
     );
   }
   return server;

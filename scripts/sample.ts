@@ -103,7 +103,12 @@ const skills = [
 
 export async function seedSample(db: Db) {
   const app = createApp(router, {
-    context: () => ({ principal: "owner" as const, db, origin: "http://seed" }),
+    context: (request) => ({
+      principal: "owner" as const,
+      db,
+      origin: "http://seed",
+      signal: request.signal,
+    }),
   });
   const client = createClient(router, { origin: "http://seed", fetch: app.fetch });
 
