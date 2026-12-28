@@ -11,7 +11,7 @@ import * as z from "zod";
 
 import { base } from "./base.ts";
 import { getPortfolio } from "./content.ts";
-import { TooManyRequests } from "./rate-limit.ts";
+import { rateLimit, TooManyRequests } from "./rate-limit.ts";
 
 const body = z.object({
   messages: z
@@ -23,12 +23,13 @@ const body = z.object({
 
 export const chat = base
   .post("/chat")
-  .meta({ access: "public", rateLimit: { requests: 10, windowSeconds: 60 } })
-  .body(body)
+  .meta({ access: "public" })
   .error(TooManyRequests)
+  .guard(rateLimit({ requests: 10, windowSeconds: 60 }))
+  .body(body)
   .error("INVALID_MESSAGES", { status: 400 })
   .error("CHAT_UNAVAILABLE", { status: 503 })
-  .response(raw({ description: "Streams AI SDK UI messages" }))
+  .response(raw(), { description: "Streams AI SDK UI messages" })
   .openAPI({
     summary:
       "Ask about the portfolio. Takes and streams AI SDK UI messages, including reasoning when the model returns it.",

@@ -1,20 +1,20 @@
-import { createApp, onError, RouteError } from "@better-rest/server";
+import { createApp, defineAppMiddleware } from "@better-rest/server";
 
 import { principalOf } from "./api/base.ts";
+import { logServerError } from "./api/log.ts";
 import { mcp } from "./api/mcp.ts";
-import { openApiDocument } from "./api/openapi.ts";
-import { rateLimit } from "./api/rate-limit.ts";
 import { router } from "./api/router.ts";
 import { db } from "./db/index.ts";
 import { buildAssets } from "./page/assets.ts";
 import { pageRoutes } from "./page/routes.tsx";
 
 const app = createApp(router, {
-  interceptors: [
-    onError((error) => {
-      if (!(error instanceof RouteError && error.status < 500)) console.error(error);
+  middleware: [
+    defineAppMiddleware(async ({ next }) => {
+      const response = await next();
+      if (response.error) logServerError(response.error);
+      return response;
     }),
-    rateLimit,
   ],
   context: (request) => ({
     principal: principalOf(request.headers.get("authorization")),
@@ -29,7 +29,6 @@ Bun.serve({
   routes: {
     ...app.routes,
     ...pageRoutes(await buildAssets()),
-    "/api/openapi.json": Response.json(openApiDocument),
     "/mcp": (request) => mcp.fetch(request),
   },
   error: (error) => {

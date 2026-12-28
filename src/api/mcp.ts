@@ -3,11 +3,12 @@ import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotoc
 
 import { db } from "../db/index.ts";
 import { principalOf } from "./base.ts";
+import { logServerError } from "./log.ts";
 import { router } from "./router.ts";
 
 const { resume: _pdf, tailoredResume: _tailoredPdf, chat: _chat, ...toolRoutes } = router;
 
-const tools = createToolsFromRoutes(toolRoutes, {});
+const tools = createToolsFromRoutes(toolRoutes, { onError: logServerError });
 
 export const mcp = createMcpHandler(({ requestInfo }) => {
   const principal = principalOf(requestInfo?.headers.get("authorization") ?? null);

@@ -19,17 +19,15 @@ export function principalOf(authorization: string | null): Principal {
 declare module "@better-rest/server" {
   interface DefaultMeta {
     access: "public" | "owner";
-    rateLimit?: { requests: number; windowSeconds: number };
   }
 }
 
 export const base = route
   .$context<{ principal: Principal; db: Db; origin: string; signal: AbortSignal }>()
   .error("UNAUTHORIZED", { status: 401 })
-  .use(({ route, context, errors, next }) => {
+  .guard(({ route, context, errors }) => {
     if (route.meta?.access !== "public" && context.principal !== "owner") {
       throw errors.UNAUTHORIZED();
     }
-    return next();
   })
   .prefix("/api");

@@ -8,12 +8,12 @@ import { rateLimit, TooManyRequests } from "./rate-limit";
 const router = {
   ping: base
     .get("/ping")
-    .meta({ access: "public", rateLimit: { requests: 2, windowSeconds: 60 } })
+    .meta({ access: "public" })
     .error(TooManyRequests)
+    .guard(rateLimit({ requests: 2, windowSeconds: 60 }))
     .handler(() => "pong"),
 };
 const app = createApp(router, {
-  interceptors: [rateLimit],
   context: {
     principal: "visitor" as const,
     db: undefined as never,
